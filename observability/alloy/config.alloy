@@ -1,0 +1,50 @@
+// Receives OTLP telemetry from the TillWhen API and React UI, then fans it out
+// to both Grafana (otel-lgtm) and SigNoz.
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+
+  http {
+    endpoint = "0.0.0.0:4318"
+
+    cors {
+      allowed_origins = ["*"]
+      allowed_headers = ["*"]
+    }
+  }
+
+  output {
+    traces  = [otelcol.processor.batch.default.input]
+    metrics = [otelcol.processor.batch.default.input]
+    logs    = [otelcol.processor.batch.default.input]
+  }
+}
+
+otelcol.processor.batch "default" {
+  output {
+    traces  = [otelcol.exporter.otlp.grafana_lgtm.input, otelcol.exporter.otlp.signoz.input]
+    metrics = [otelcol.exporter.otlp.grafana_lgtm.input, otelcol.exporter.otlp.signoz.input]
+    logs    = [otelcol.exporter.otlp.grafana_lgtm.input, otelcol.exporter.otlp.signoz.input]
+  }
+}
+
+otelcol.exporter.otlp "grafana_lgtm" {
+  client {
+    endpoint = "grafana-lgtm:4317"
+
+    tls {
+      insecure = true
+    }
+  }
+}
+
+otelcol.exporter.otlp "signoz" {
+  client {
+    endpoint = "signoz-otel-collector:4317"
+
+    tls {
+      insecure = true
+    }
+  }
+}

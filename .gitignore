@@ -1,0 +1,19 @@
+# .NET
+bin/
+obj/
+*.user
+
+# Node / Vite
+UI/node_modules/
+UI/dist/
+
+# Test results
+Tests/**/allure-results/*
+!Tests/**/allure-results/.gitkeep
+TestResults/
+
+# Editor / OS
+.vs/
+.vscode/
+.idea/
+.DS_Store

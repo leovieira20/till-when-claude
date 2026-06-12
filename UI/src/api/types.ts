@@ -1,0 +1,25 @@
+export interface CreateTaskRequest {
+  name: string
+  estimateHours: number
+  allowanceHours: number
+}
+
+export interface CreateTaskResponse {
+  taskId: string
+}
+
+export interface TaskAllowanceQueueItem {
+  taskId: string
+  name: string
+  estimateHours: number
+  allowanceHours: number
+}
+
+export interface TaskAllowanceQueueGroup {
+  date: string
+  tasks: TaskAllowanceQueueItem[]
+}
+
+export interface TaskAllowanceQueueResult {
+  groups: TaskAllowanceQueueGroup[]
+}

@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Api/">
+    <Project Path="Api/TillWhen.Api/TillWhen.Api.csproj" />
+    <Project Path="Api/TillWhen.AppHost/TillWhen.AppHost.csproj" />
+    <Project Path="Api/TillWhen.Modules.Tasks/TillWhen.Modules.Tasks.csproj" />
+    <Project Path="Api/TillWhen.SharedKernel/TillWhen.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/TillWhen.Tasks.BddTests/TillWhen.Tasks.BddTests.csproj" />
+  </Folder>
+</Solution>

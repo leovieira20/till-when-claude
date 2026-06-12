@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "TillWhen",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

@@ -1,0 +1,19 @@
+meta {
+  name: Create Task
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/tasks
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Write proposal",
+    "estimateHours": 4,
+    "allowanceHours": 2
+  }
+}

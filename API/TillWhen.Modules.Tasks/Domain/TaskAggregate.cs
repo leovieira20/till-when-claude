@@ -1,0 +1,63 @@
+using System.Text.Json.Serialization;
+
+namespace TillWhen.Modules.Tasks.Domain;
+
+/// <summary>
+/// Event-sourced aggregate for a task. Marten builds and snapshots this from the
+/// <see cref="TaskCreated"/>/<see cref="TaskCompleted"/> stream via <c>Create</c>/<c>Apply</c>.
+/// </summary>
+public sealed class TaskAggregate
+{
+    // System.Text.Json (Marten's default serializer) can't populate private setters
+    // without [JsonInclude], which would otherwise leave every property at its default
+    // value when documents are deserialized for querying.
+    [JsonInclude]
+    public Guid Id { get; private set; }
+
+    [JsonInclude]
+    public long Version { get; private set; }
+
+    [JsonInclude]
+    public string Name { get; private set; } = string.Empty;
+
+    [JsonInclude]
+    public double EstimateHours { get; private set; }
+
+    [JsonInclude]
+    public double AllowanceHours { get; private set; }
+
+    [JsonInclude]
+    public TaskItemStatus Status { get; private set; }
+
+    [JsonInclude]
+    public DateTimeOffset CreatedAt { get; private set; }
+
+    [JsonInclude]
+    public DateTimeOffset? CompletedAt { get; private set; }
+
+    public static TaskAggregate Create(TaskCreated @event) => new()
+    {
+        Id = @event.TaskId,
+        Name = @event.Name,
+        EstimateHours = @event.EstimateHours,
+        AllowanceHours = @event.AllowanceHours,
+        Status = TaskItemStatus.Pending,
+        CreatedAt = @event.CreatedAt,
+    };
+
+    public void Apply(TaskCompleted @event)
+    {
+        Status = TaskItemStatus.Done;
+        CompletedAt = @event.CompletedAt;
+    }
+
+    public TaskCompletionResult Complete(DateTimeOffset completedAt)
+    {
+        if (Status == TaskItemStatus.Done)
+        {
+            return new TaskCompletionResult.AlreadyDone();
+        }
+
+        return new TaskCompletionResult.Completed(new TaskCompleted(Id, completedAt));
+    }
+}
