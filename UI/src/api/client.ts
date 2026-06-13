@@ -1,4 +1,11 @@
-import type { CreateTaskRequest, CreateTaskResponse, TaskAllowanceQueueResult } from './types'
+import type {
+  AllowanceSettingsResult,
+  CreateTaskRequest,
+  CreateTaskResponse,
+  TaskAllowanceQueueResult,
+  UpdateAllowanceSettingsRequest,
+  UpdateAllowanceSettingsResponse,
+} from './types'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? 'http://localhost:5000'
 
@@ -34,4 +41,15 @@ export function completeTask(taskId: string): Promise<void> {
 
 export function getTaskAllowanceQueue(): Promise<TaskAllowanceQueueResult> {
   return apiFetch<TaskAllowanceQueueResult>('/task-allowance-queue')
+}
+
+export function getAllowanceSettings(): Promise<AllowanceSettingsResult> {
+  return apiFetch<AllowanceSettingsResult>('/allowance-settings')
+}
+
+export function updateAllowanceSettings(request: UpdateAllowanceSettingsRequest): Promise<UpdateAllowanceSettingsResponse> {
+  return apiFetch<UpdateAllowanceSettingsResponse>('/allowance-settings', {
+    method: 'PUT',
+    body: JSON.stringify(request),
+  })
 }

@@ -7,6 +7,8 @@ public sealed class CreateTaskRequest
     public double EstimateHours { get; init; } = 8;
 
     public double AllowanceHours { get; init; } = 8;
+
+    public int Priority { get; init; }
 }
 
 public sealed record CreateTaskResponse(Guid TaskId);

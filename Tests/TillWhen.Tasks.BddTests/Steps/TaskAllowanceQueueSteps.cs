@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using Marten.Events;
 using Reqnroll;
+using TUnit.Assertions.Enums;
 using TillWhen.Modules.Tasks.Features.TaskAllowanceQueue;
 using TillWhen.Tasks.BddTests.Support;
 
@@ -46,6 +47,46 @@ public sealed class TaskAllowanceQueueSteps(ApiClientContext api, TaskRegistry t
             await Assert.That(item).IsNotNull();
             await Assert.That(item!.EstimateHours).IsEqualTo(double.Parse(row["EstimateHours"]));
             await Assert.That(item.AllowanceHours).IsEqualTo(double.Parse(row["AllowanceHours"]));
+        }
+    }
+
+    [Then("the task allowance queue lists the following tasks in order")]
+    public async Task ThenTheQueueListsTheFollowingTasksInOrder(DataTable table)
+    {
+        var queue = _queue ?? await FetchQueueAsync();
+
+        var expectedNames = table.Rows.Select(row => tasks.UniqueName(row["Name"])).ToList();
+
+        var actualOrder = queue.Groups
+            .SelectMany(g => g.Tasks)
+            .Select(t => t.Name)
+            .Where(expectedNames.Contains)
+            .ToList();
+
+        await Assert.That(actualOrder).IsEquivalentTo(expectedNames, CollectionOrdering.Matching);
+    }
+
+    [Then("the task allowance queue schedules the following tasks")]
+    public async Task ThenTheQueueSchedulesTheFollowingTasks(DataTable table)
+    {
+        var queue = _queue ?? await FetchQueueAsync();
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        foreach (var row in table.Rows)
+        {
+            var uniqueName = tasks.UniqueName(row["Name"]);
+            var group = queue.Groups.FirstOrDefault(g => g.Tasks.Any(t => t.Name == uniqueName));
+
+            await Assert.That(group).IsNotNull();
+
+            var expectedDate = row["Day"] switch
+            {
+                "Today" => today,
+                "Tomorrow" => today.AddDays(1),
+                _ => throw new ArgumentOutOfRangeException(nameof(row), row["Day"], "Expected \"Today\" or \"Tomorrow\"."),
+            };
+
+            await Assert.That(group!.Date).IsEqualTo(expectedDate);
         }
     }
 

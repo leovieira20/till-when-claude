@@ -15,4 +15,6 @@ public sealed class TaskRegistry
     public void Register(string name, Guid id) => _idsByName[name] = id;
 
     public Guid GetId(string name) => _idsByName[name];
+
+    public IReadOnlyCollection<Guid> Ids => _idsByName.Values;
 }

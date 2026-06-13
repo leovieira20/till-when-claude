@@ -27,6 +27,9 @@ public sealed class TaskAggregate
     public double AllowanceHours { get; private set; }
 
     [JsonInclude]
+    public int Priority { get; private set; }
+
+    [JsonInclude]
     public TaskItemStatus Status { get; private set; }
 
     [JsonInclude]
@@ -41,6 +44,7 @@ public sealed class TaskAggregate
         Name = @event.Name,
         EstimateHours = @event.EstimateHours,
         AllowanceHours = @event.AllowanceHours,
+        Priority = @event.Priority,
         Status = TaskItemStatus.Pending,
         CreatedAt = @event.CreatedAt,
     };

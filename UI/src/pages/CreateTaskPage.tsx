@@ -7,6 +7,7 @@ export function CreateTaskPage() {
   const [name, setName] = useState('')
   const [estimateHours, setEstimateHours] = useState(8)
   const [allowanceHours, setAllowanceHours] = useState(8)
+  const [priority, setPriority] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -16,7 +17,7 @@ export function CreateTaskPage() {
     setSubmitting(true)
 
     try {
-      await createTask({ name, estimateHours, allowanceHours })
+      await createTask({ name, estimateHours, allowanceHours, priority })
       navigate('/')
     } catch {
       setError('Failed to create task. Please try again.')
@@ -62,6 +63,19 @@ export function CreateTaskPage() {
             step={0.5}
             value={allowanceHours}
             onChange={(event) => setAllowanceHours(Number(event.target.value))}
+            required
+          />
+        </div>
+
+        <div className="field">
+          <label htmlFor="priority">Priority</label>
+          <input
+            id="priority"
+            type="number"
+            min={0}
+            step={1}
+            value={priority}
+            onChange={(event) => setPriority(Number(event.target.value))}
             required
           />
         </div>

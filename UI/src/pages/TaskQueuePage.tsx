@@ -49,7 +49,7 @@ export function TaskQueuePage() {
               <li key={task.taskId}>
                 <span className="task-name">{task.name}</span>
                 <span className="task-hours">
-                  Estimate: {task.estimateHours}h · Allowance: {task.allowanceHours}h
+                  Estimate: {task.estimateHours}h · Allowance: {task.allowanceHours}h · Priority: {task.priority}
                 </span>
                 <button
                   type="button"

@@ -2,6 +2,7 @@ export interface CreateTaskRequest {
   name: string
   estimateHours: number
   allowanceHours: number
+  priority: number
 }
 
 export interface CreateTaskResponse {
@@ -13,6 +14,7 @@ export interface TaskAllowanceQueueItem {
   name: string
   estimateHours: number
   allowanceHours: number
+  priority: number
 }
 
 export interface TaskAllowanceQueueGroup {
@@ -22,4 +24,16 @@ export interface TaskAllowanceQueueGroup {
 
 export interface TaskAllowanceQueueResult {
   groups: TaskAllowanceQueueGroup[]
+}
+
+export interface AllowanceSettingsResult {
+  dailyAllowanceLimitHours: number
+}
+
+export interface UpdateAllowanceSettingsRequest {
+  dailyAllowanceLimitHours: number
+}
+
+export interface UpdateAllowanceSettingsResponse {
+  dailyAllowanceLimitHours: number
 }

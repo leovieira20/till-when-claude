@@ -11,7 +11,7 @@ public sealed class CreateTaskHandler(IDocumentSession session)
     public async Task<Result<CreateTaskResult, CreateTaskError>> ExecuteAsync(CreateTaskCommand command, CancellationToken ct)
     {
         var taskId = Guid.NewGuid();
-        var taskCreated = new TaskCreated(taskId, command.Name, command.EstimateHours, command.AllowanceHours, DateTimeOffset.UtcNow);
+        var taskCreated = new TaskCreated(taskId, command.Name, command.EstimateHours, command.AllowanceHours, command.Priority, DateTimeOffset.UtcNow);
 
         try
         {

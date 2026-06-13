@@ -23,6 +23,9 @@ public sealed class TaskAllowanceQueueEntry
     public double AllowanceHours { get; private set; }
 
     [JsonInclude]
+    public int Priority { get; private set; }
+
+    [JsonInclude]
     public DateTimeOffset CreatedAt { get; private set; }
 
     public static TaskAllowanceQueueEntry Create(TaskCreated @event) => new()
@@ -31,6 +34,7 @@ public sealed class TaskAllowanceQueueEntry
         Name = @event.Name,
         EstimateHours = @event.EstimateHours,
         AllowanceHours = @event.AllowanceHours,
+        Priority = @event.Priority,
         CreatedAt = @event.CreatedAt,
     };
 }

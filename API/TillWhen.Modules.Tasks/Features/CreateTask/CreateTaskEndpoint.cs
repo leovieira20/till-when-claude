@@ -11,7 +11,7 @@ public sealed class CreateTaskEndpoint : Endpoint<CreateTaskRequest, Results<Cre
 {
     public override async Task<Results<Created<CreateTaskResponse>, ProblemHttpResult>> ExecuteAsync(CreateTaskRequest req, CancellationToken ct)
     {
-        var command = new CreateTaskCommand(req.Name, req.EstimateHours, req.AllowanceHours);
+        var command = new CreateTaskCommand(req.Name, req.EstimateHours, req.AllowanceHours, req.Priority);
         var result = await command.ExecuteAsync(ct);
 
         return result.Match<Results<Created<CreateTaskResponse>, ProblemHttpResult>>(

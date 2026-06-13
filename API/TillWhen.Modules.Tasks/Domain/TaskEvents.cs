@@ -5,6 +5,7 @@ public sealed record TaskCreated(
     string Name,
     double EstimateHours,
     double AllowanceHours,
+    int Priority,
     DateTimeOffset CreatedAt);
 
 public sealed record TaskCompleted(Guid TaskId, DateTimeOffset CompletedAt);
