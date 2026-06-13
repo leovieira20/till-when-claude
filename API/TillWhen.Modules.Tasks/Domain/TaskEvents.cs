@@ -9,3 +9,10 @@ public sealed record TaskCreated(
     DateTimeOffset CreatedAt);
 
 public sealed record TaskCompleted(Guid TaskId, DateTimeOffset CompletedAt);
+
+public sealed record TaskUpdated(
+    Guid TaskId,
+    string Name,
+    double EstimateHours,
+    double AllowanceHours,
+    int Priority);

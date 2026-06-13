@@ -55,6 +55,14 @@ public sealed class TaskAggregate
         CompletedAt = @event.CompletedAt;
     }
 
+    public void Apply(TaskUpdated @event)
+    {
+        Name = @event.Name;
+        EstimateHours = @event.EstimateHours;
+        AllowanceHours = @event.AllowanceHours;
+        Priority = @event.Priority;
+    }
+
     public TaskCompletionResult Complete(DateTimeOffset completedAt)
     {
         if (Status == TaskItemStatus.Done)
@@ -64,4 +72,7 @@ public sealed class TaskAggregate
 
         return new TaskCompletionResult.Completed(new TaskCompleted(Id, completedAt));
     }
+
+    public TaskUpdated Update(string name, double estimateHours, double allowanceHours, int priority)
+        => new(Id, name, estimateHours, allowanceHours, priority);
 }

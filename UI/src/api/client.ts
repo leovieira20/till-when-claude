@@ -5,6 +5,8 @@ import type {
   TaskAllowanceQueueResult,
   UpdateAllowanceSettingsRequest,
   UpdateAllowanceSettingsResponse,
+  UpdateTaskRequest,
+  UpdateTaskResponse,
 } from './types'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? 'http://localhost:5000'
@@ -29,6 +31,13 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 export function createTask(request: CreateTaskRequest): Promise<CreateTaskResponse> {
   return apiFetch<CreateTaskResponse>('/tasks', {
     method: 'POST',
+    body: JSON.stringify(request),
+  })
+}
+
+export function updateTask(taskId: string, request: UpdateTaskRequest): Promise<UpdateTaskResponse> {
+  return apiFetch<UpdateTaskResponse>(`/tasks/${taskId}`, {
+    method: 'PUT',
     body: JSON.stringify(request),
   })
 }

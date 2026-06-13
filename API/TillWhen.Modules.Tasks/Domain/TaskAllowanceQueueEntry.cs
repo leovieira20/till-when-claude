@@ -37,4 +37,12 @@ public sealed class TaskAllowanceQueueEntry
         Priority = @event.Priority,
         CreatedAt = @event.CreatedAt,
     };
+
+    public void Apply(TaskUpdated @event)
+    {
+        Name = @event.Name;
+        EstimateHours = @event.EstimateHours;
+        AllowanceHours = @event.AllowanceHours;
+        Priority = @event.Priority;
+    }
 }

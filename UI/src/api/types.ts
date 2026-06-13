@@ -9,6 +9,21 @@ export interface CreateTaskResponse {
   taskId: string
 }
 
+export interface UpdateTaskRequest {
+  name: string
+  estimateHours: number
+  allowanceHours: number
+  priority: number
+}
+
+export interface UpdateTaskResponse {
+  taskId: string
+  name: string
+  estimateHours: number
+  allowanceHours: number
+  priority: number
+}
+
 export interface TaskAllowanceQueueItem {
   taskId: string
   name: string

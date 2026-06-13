@@ -18,9 +18,10 @@ public sealed class TaskAllowanceQueueSubscription : SubscriptionBase
         Name = "TaskAllowanceQueue";
         IncludeType<TaskCreated>();
         IncludeType<TaskCompleted>();
+        IncludeType<TaskUpdated>();
     }
 
-    public override Task<IChangeListener> ProcessEventsAsync(
+    public override async Task<IChangeListener> ProcessEventsAsync(
         EventRange page,
         ISubscriptionController controller,
         IDocumentOperations operations,
@@ -37,9 +38,19 @@ public sealed class TaskAllowanceQueueSubscription : SubscriptionBase
                 case TaskCompleted completed:
                     operations.Delete<TaskAllowanceQueueEntry>(completed.TaskId);
                     break;
+
+                case TaskUpdated updated:
+                    var entry = await operations.LoadAsync<TaskAllowanceQueueEntry>(updated.TaskId, cancellationToken);
+                    if (entry is not null)
+                    {
+                        entry.Apply(updated);
+                        operations.Store(entry);
+                    }
+
+                    break;
             }
         }
 
-        return Task.FromResult<IChangeListener>(null!);
+        return null!;
     }
 }
