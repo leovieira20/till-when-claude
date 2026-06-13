@@ -66,8 +66,8 @@ public sealed class TaskAllowanceQueueSteps(ApiClientContext api, TaskRegistry t
         await Assert.That(actualOrder).IsEquivalentTo(expectedNames, CollectionOrdering.Matching);
     }
 
-    [Then("the task allowance queue schedules the following tasks")]
-    public async Task ThenTheQueueSchedulesTheFollowingTasks(DataTable table)
+    [Then("the task allowance queue schedules the following task allowances")]
+    public async Task ThenTheQueueSchedulesTheFollowingTaskAllowances(DataTable table)
     {
         var queue = _queue ?? await FetchQueueAsync();
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -75,19 +75,37 @@ public sealed class TaskAllowanceQueueSteps(ApiClientContext api, TaskRegistry t
         foreach (var row in table.Rows)
         {
             var uniqueName = tasks.UniqueName(row["Name"]);
-            var group = queue.Groups.FirstOrDefault(g => g.Tasks.Any(t => t.Name == uniqueName));
+            var expectedDate = ResolveDay(row["Day"], today);
+            var expectedAllowanceHours = double.Parse(row["AllowanceHours"]);
 
+            var group = queue.Groups.FirstOrDefault(g => g.Date == expectedDate);
             await Assert.That(group).IsNotNull();
 
-            var expectedDate = row["Day"] switch
-            {
-                "Today" => today,
-                "Tomorrow" => today.AddDays(1),
-                _ => throw new ArgumentOutOfRangeException(nameof(row), row["Day"], "Expected \"Today\" or \"Tomorrow\"."),
-            };
-
-            await Assert.That(group!.Date).IsEqualTo(expectedDate);
+            var item = group!.Tasks.FirstOrDefault(t => t.Name == uniqueName);
+            await Assert.That(item).IsNotNull();
+            await Assert.That(item!.AllowanceHours).IsEqualTo(expectedAllowanceHours);
         }
+    }
+
+    private static DateOnly ResolveDay(string day, DateOnly today)
+    {
+        if (day == "Today")
+        {
+            return today;
+        }
+
+        if (day == "Tomorrow")
+        {
+            return today.AddDays(1);
+        }
+
+        var match = System.Text.RegularExpressions.Regex.Match(day, @"^In (\d+) days$");
+        if (match.Success)
+        {
+            return today.AddDays(int.Parse(match.Groups[1].Value));
+        }
+
+        throw new ArgumentOutOfRangeException(nameof(day), day, "Expected \"Today\", \"Tomorrow\", or \"In N days\".");
     }
 
     private async Task<TaskAllowanceQueueResult> FetchQueueAsync()

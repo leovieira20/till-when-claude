@@ -46,33 +46,55 @@ function formatDate(date: Date): string {
 }
 
 /** Re-buckets a priority-ordered task list into date groups using the same
- *  daily-allowance-limit algorithm as the backend's GetTaskAllowanceQueueHandler. */
+ *  daily-allowance-limit algorithm as the backend's GetTaskAllowanceQueueHandler:
+ *  each task's allowance is split across as many days as it takes to cover its
+ *  estimate, at most one chunk per day, filling each day's remaining capacity. */
 function rebuildQueue(tasks: TaskAllowanceQueueItem[], dailyAllowanceLimitHours: number): TaskAllowanceQueueResult {
   if (tasks.length === 0) {
     return { groups: [] }
   }
 
-  const groups: TaskAllowanceQueueResult['groups'] = []
+  const dayCapacities: number[] = []
+  const dayItems: TaskAllowanceQueueItem[][] = []
 
-  let currentDate = new Date()
-  let currentDayHours = 0
-  let currentDayTasks: TaskAllowanceQueueItem[] = []
-
-  for (const task of tasks) {
-    if (currentDayHours > 0 && currentDayHours + task.allowanceHours > dailyAllowanceLimitHours) {
-      groups.push({ date: formatDate(currentDate), tasks: currentDayTasks })
-      currentDate = new Date(currentDate.getTime() + 24 * 60 * 60 * 1000)
-      currentDayHours = 0
-      currentDayTasks = []
+  function ensureDay(day: number): void {
+    while (dayCapacities.length <= day) {
+      dayCapacities.push(dailyAllowanceLimitHours)
+      dayItems.push([])
     }
-
-    currentDayTasks.push(task)
-    currentDayHours += task.allowanceHours
   }
 
-  groups.push({ date: formatDate(currentDate), tasks: currentDayTasks })
+  for (const task of tasks) {
+    let remainingEstimate = task.estimateHours
+    let nextAllowedDay = 0
 
-  return { groups }
+    while (remainingEstimate > 0) {
+      let day = nextAllowedDay
+      ensureDay(day)
+
+      while (dayCapacities[day] <= 0) {
+        day += 1
+        ensureDay(day)
+      }
+
+      const allowanceForDay = Math.min(task.allowanceHours, remainingEstimate, dayCapacities[day])
+
+      dayItems[day].push({ ...task, allowanceHours: allowanceForDay })
+
+      dayCapacities[day] -= allowanceForDay
+      remainingEstimate -= allowanceForDay
+      nextAllowedDay = day + 1
+    }
+  }
+
+  const today = new Date()
+
+  return {
+    groups: dayItems.map((items, index) => ({
+      date: formatDate(new Date(today.getTime() + index * 24 * 60 * 60 * 1000)),
+      tasks: items,
+    })),
+  }
 }
 
 /** Inserts the task in priority order (descending), matching the backend's
@@ -88,18 +110,37 @@ function insertByPriority(tasks: TaskAllowanceQueueItem[], task: TaskAllowanceQu
   return [...tasks.slice(0, insertIndex), task, ...tasks.slice(insertIndex)]
 }
 
+/** Flattens the groups back into a single priority-ordered task list, collapsing a
+ *  split task's per-day chunks (which share a taskId) back into a single entry so
+ *  rebuildQueue doesn't re-split it multiple times. */
+function flattenUniqueTasks(queue: TaskAllowanceQueueResult): TaskAllowanceQueueItem[] {
+  const seenTaskIds = new Set<string>()
+  const tasks: TaskAllowanceQueueItem[] = []
+
+  for (const task of queue.groups.flatMap((group) => group.tasks)) {
+    if (seenTaskIds.has(task.taskId)) {
+      continue
+    }
+
+    seenTaskIds.add(task.taskId)
+    tasks.push(task)
+  }
+
+  return tasks
+}
+
 export function removeTaskFromQueue(queue: TaskAllowanceQueueResult, taskId: string): TaskAllowanceQueueResult {
-  const tasks = queue.groups.flatMap((group) => group.tasks).filter((task) => task.taskId !== taskId)
+  const tasks = flattenUniqueTasks(queue).filter((task) => task.taskId !== taskId)
   return rebuildQueue(tasks, loadCachedAllowanceLimit())
 }
 
 export function replaceTaskInQueue(queue: TaskAllowanceQueueResult, task: TaskAllowanceQueueItem): TaskAllowanceQueueResult {
-  const tasks = queue.groups.flatMap((group) => group.tasks).filter((existing) => existing.taskId !== task.taskId)
+  const tasks = flattenUniqueTasks(queue).filter((existing) => existing.taskId !== task.taskId)
   return rebuildQueue(insertByPriority(tasks, task), loadCachedAllowanceLimit())
 }
 
 export function addTaskToQueue(queue: TaskAllowanceQueueResult, task: TaskAllowanceQueueItem): TaskAllowanceQueueResult {
-  const tasks = queue.groups.flatMap((group) => group.tasks)
+  const tasks = flattenUniqueTasks(queue)
   return rebuildQueue(insertByPriority(tasks, task), loadCachedAllowanceLimit())
 }
 

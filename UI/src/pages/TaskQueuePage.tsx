@@ -121,7 +121,16 @@ export function TaskQueuePage() {
       {queue && queue.groups.length > 0 && (
         <p className="queue-summary">
           Total estimate: {formatEstimateTotal(
-            queue.groups.reduce((sum, group) => sum + group.tasks.reduce((groupSum, task) => groupSum + task.estimateHours, 0), 0),
+            (() => {
+              const seenTaskIds = new Set<string>()
+              return queue.groups.reduce((sum, group) => sum + group.tasks.reduce((groupSum, task) => {
+                if (seenTaskIds.has(task.taskId)) {
+                  return groupSum
+                }
+                seenTaskIds.add(task.taskId)
+                return groupSum + task.estimateHours
+              }, 0), 0)
+            })(),
           )}
         </p>
       )}
