@@ -76,6 +76,12 @@ button:disabled {
   margin-bottom: 16px;
 }
 
+.queue-summary {
+  color: var(--text);
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
 .queue-group {
   margin-bottom: 24px;
 }

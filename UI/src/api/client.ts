@@ -45,6 +45,7 @@ export function updateTask(taskId: string, request: UpdateTaskRequest): Promise<
 export function completeTask(taskId: string): Promise<void> {
   return apiFetch<void>(`/tasks/${taskId}/complete`, {
     method: 'POST',
+    body: '{}',
   })
 }
 

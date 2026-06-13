@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { createTask } from '../api/client'
+import { addPendingCreatedTask, addTaskToQueue, loadCachedQueue, saveCachedQueue } from '../api/taskQueueCache'
 
 export function CreateTaskPage() {
   const navigate = useNavigate()
@@ -17,7 +18,13 @@ export function CreateTaskPage() {
     setSubmitting(true)
 
     try {
-      await createTask({ name, estimateHours, allowanceHours, priority })
+      const created = await createTask({ name, estimateHours, allowanceHours, priority })
+      const newTask = { taskId: created.taskId, name, estimateHours, allowanceHours, priority }
+
+      const cached = loadCachedQueue() ?? { groups: [] }
+      saveCachedQueue(addTaskToQueue(cached, newTask))
+      addPendingCreatedTask(newTask)
+
       navigate('/')
     } catch {
       setError('Failed to create task. Please try again.')

@@ -40,7 +40,7 @@ export function TaskEditDialog({ task, onSave, onCancel, saving }: TaskEditDialo
             <input
               id="edit-estimateHours"
               type="number"
-              min={0}
+              min={0.5}
               step={0.5}
               value={estimateHours}
               onChange={(event) => setEstimateHours(Number(event.target.value))}
@@ -53,7 +53,7 @@ export function TaskEditDialog({ task, onSave, onCancel, saving }: TaskEditDialo
             <input
               id="edit-allowanceHours"
               type="number"
-              min={0}
+              min={0.5}
               step={0.5}
               value={allowanceHours}
               onChange={(event) => setAllowanceHours(Number(event.target.value))}

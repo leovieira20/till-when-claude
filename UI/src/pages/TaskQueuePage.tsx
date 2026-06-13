@@ -1,10 +1,34 @@
 import { useEffect, useState } from 'react'
-import { completeTask, getTaskAllowanceQueue, updateTask } from '../api/client'
+import { completeTask, getAllowanceSettings, getTaskAllowanceQueue, updateTask } from '../api/client'
+import { loadCachedQueue, reconcilePendingCreatedTasks, removeTaskFromQueue, replaceTaskInQueue, saveCachedAllowanceLimit, saveCachedQueue } from '../api/taskQueueCache'
 import type { TaskAllowanceQueueItem, TaskAllowanceQueueResult } from '../api/types'
 import { TaskEditDialog } from '../components/TaskEditDialog'
 
+const DEFAULT_QUEUE_POLL_INTERVAL_MS = 1000
+const HOURS_PER_DAY = 8
+
+const QUEUE_POLL_INTERVAL_MS = (() => {
+  const configured = Number(import.meta.env.VITE_TASK_QUEUE_POLL_INTERVAL_MS)
+  return Number.isFinite(configured) && configured > 0 ? configured : DEFAULT_QUEUE_POLL_INTERVAL_MS
+})()
+
+function formatEstimateTotal(totalHours: number): string {
+  const days = Math.floor(totalHours / HOURS_PER_DAY)
+  const hours = totalHours - days * HOURS_PER_DAY
+
+  const parts: string[] = []
+  if (days > 0) {
+    parts.push(`${days}d`)
+  }
+  if (hours > 0 || parts.length === 0) {
+    parts.push(`${hours}h`)
+  }
+
+  return `${parts.join(' ')} (${totalHours}h)`
+}
+
 export function TaskQueuePage() {
-  const [queue, setQueue] = useState<TaskAllowanceQueueResult | null>(null)
+  const [queue, setQueue] = useState<TaskAllowanceQueueResult | null>(() => loadCachedQueue())
   const [error, setError] = useState<string | null>(null)
   const [completingTaskId, setCompletingTaskId] = useState<string | null>(null)
   const [editingTask, setEditingTask] = useState<TaskAllowanceQueueItem | null>(null)
@@ -12,7 +36,9 @@ export function TaskQueuePage() {
 
   async function loadQueue() {
     try {
-      setQueue(await getTaskAllowanceQueue())
+      const result = reconcilePendingCreatedTasks(await getTaskAllowanceQueue())
+      setQueue(result)
+      saveCachedQueue(result)
       setError(null)
     } catch {
       setError('Failed to load the task allowance queue.')
@@ -21,6 +47,19 @@ export function TaskQueuePage() {
 
   useEffect(() => {
     void loadQueue()
+
+    getAllowanceSettings()
+      .then((settings) => saveCachedAllowanceLimit(settings.dailyAllowanceLimitHours))
+      .catch(() => {
+        // optimistic bucketing falls back to the default limit; the next poll's
+        // server-side result remains the source of truth regardless.
+      })
+
+    const intervalId = setInterval(() => {
+      void loadQueue()
+    }, QUEUE_POLL_INTERVAL_MS)
+
+    return () => clearInterval(intervalId)
   }, [])
 
   async function handleComplete(taskId: string) {
@@ -28,7 +67,16 @@ export function TaskQueuePage() {
 
     try {
       await completeTask(taskId)
-      await loadQueue()
+
+      setQueue((current) => {
+        if (!current) {
+          return current
+        }
+
+        const next = removeTaskFromQueue(current, taskId)
+        saveCachedQueue(next)
+        return next
+      })
     } catch {
       setError('Failed to complete the task.')
     } finally {
@@ -44,8 +92,18 @@ export function TaskQueuePage() {
     setSaving(true)
 
     try {
-      await updateTask(editingTask.taskId, values)
-      await loadQueue()
+      const updated = await updateTask(editingTask.taskId, values)
+
+      setQueue((current) => {
+        if (!current) {
+          return current
+        }
+
+        const next = replaceTaskInQueue(current, updated)
+        saveCachedQueue(next)
+        return next
+      })
+
       setEditingTask(null)
     } catch {
       setError('Failed to update the task.')
@@ -59,6 +117,14 @@ export function TaskQueuePage() {
       <h1>Task Queue</h1>
 
       {error && <p className="error">{error}</p>}
+
+      {queue && queue.groups.length > 0 && (
+        <p className="queue-summary">
+          Total estimate: {formatEstimateTotal(
+            queue.groups.reduce((sum, group) => sum + group.tasks.reduce((groupSum, task) => groupSum + task.estimateHours, 0), 0),
+          )}
+        </p>
+      )}
 
       {queue && queue.groups.length === 0 && <p>No pending tasks.</p>}
 
