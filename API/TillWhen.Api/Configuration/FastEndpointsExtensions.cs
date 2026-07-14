@@ -1,5 +1,6 @@
 using FastEndpoints;
 using FastEndpoints.Swagger;
+using TillWhen.Modules.Projects;
 using TillWhen.Modules.Tasks;
 
 namespace TillWhen.Api.Configuration;
@@ -13,7 +14,7 @@ public static class FastEndpointsExtensions
     public static WebApplicationBuilder AddTillWhenFastEndpoints(this WebApplicationBuilder builder)
     {
         builder.Services
-            .AddFastEndpoints(o => o.Assemblies = [typeof(TasksModule).Assembly])
+            .AddFastEndpoints(o => o.Assemblies = [typeof(TasksModule).Assembly, typeof(ProjectsModule).Assembly])
             .SwaggerDocument();
 
         builder.Services.AddCors(options =>

@@ -19,6 +19,7 @@ public sealed class TaskAllowanceQueueSubscription : SubscriptionBase
         IncludeType<TaskCreated>();
         IncludeType<TaskCompleted>();
         IncludeType<TaskUpdated>();
+        IncludeType<TaskArchived>();
     }
 
     public override async Task<IChangeListener> ProcessEventsAsync(
@@ -37,6 +38,10 @@ public sealed class TaskAllowanceQueueSubscription : SubscriptionBase
 
                 case TaskCompleted completed:
                     operations.Delete<TaskAllowanceQueueEntry>(completed.TaskId);
+                    break;
+
+                case TaskArchived archived:
+                    operations.Delete<TaskAllowanceQueueEntry>(archived.TaskId);
                     break;
 
                 case TaskUpdated updated:

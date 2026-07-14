@@ -8,8 +8,8 @@
 
   <ItemGroup>
     <PackageReference Include="Dunet" Version="1.16.2" PrivateAssets="analyzers;build;contentfiles" />
-    <PackageReference Include="FastEndpoints" Version="8.1.0" />
-    <PackageReference Include="Marten" Version="9.7.4" />
+    <PackageReference Include="FastEndpoints" Version="8.2.0" />
+    <PackageReference Include="Marten" Version="9.15.3" />
   </ItemGroup>
 
   <ItemGroup>

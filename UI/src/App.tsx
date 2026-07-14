@@ -1,5 +1,6 @@
 import { NavLink, Route, Routes } from 'react-router-dom'
 import './App.css'
+import { BoardPage } from './pages/BoardPage'
 import { CreateTaskPage } from './pages/CreateTaskPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { TaskQueuePage } from './pages/TaskQueuePage'
@@ -14,6 +15,7 @@ function App() {
             Task Queue
           </NavLink>
           <NavLink to="/create">Create Task</NavLink>
+          <NavLink to="/board">Board</NavLink>
           <NavLink to="/settings">Settings</NavLink>
         </nav>
       </header>
@@ -22,6 +24,7 @@ function App() {
         <Routes>
           <Route path="/" element={<TaskQueuePage />} />
           <Route path="/create" element={<CreateTaskPage />} />
+          <Route path="/board" element={<BoardPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Routes>
       </main>

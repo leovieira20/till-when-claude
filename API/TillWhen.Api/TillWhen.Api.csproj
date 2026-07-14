@@ -7,22 +7,23 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="FastEndpoints" Version="8.1.0" />
-    <PackageReference Include="FastEndpoints.Swagger" Version="8.1.0" />
-    <PackageReference Include="Marten" Version="9.7.4" />
-    <PackageReference Include="Marten.AspNetCore" Version="9.7.4" />
-    <PackageReference Include="Aspire.Npgsql" Version="13.4.3" />
+    <PackageReference Include="FastEndpoints" Version="8.2.0" />
+    <PackageReference Include="FastEndpoints.Swagger" Version="8.2.0" />
+    <PackageReference Include="Marten" Version="9.15.3" />
+    <PackageReference Include="Marten.AspNetCore" Version="9.15.3" />
+    <PackageReference Include="Aspire.Npgsql" Version="13.4.6" />
     <PackageReference Include="Npgsql.OpenTelemetry" Version="10.0.3" />
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.16.0" />
     <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.16.0" />
-    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.15.2" />
-    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.15.1" />
-    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.15.1" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.16.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.16.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.16.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\TillWhen.SharedKernel\TillWhen.SharedKernel.csproj" />
     <ProjectReference Include="..\TillWhen.Modules.Tasks\TillWhen.Modules.Tasks.csproj" />
+    <ProjectReference Include="..\TillWhen.Modules.Projects\TillWhen.Modules.Projects.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,3 +1,5 @@
+using TillWhen.Modules.Tasks.Domain;
+
 namespace TillWhen.Modules.Tasks.Features.CreateTask;
 
 public sealed class CreateTaskRequest
@@ -9,6 +11,10 @@ public sealed class CreateTaskRequest
     public double AllowanceHours { get; init; } = 8;
 
     public int Priority { get; init; }
+
+    public Guid? ProjectId { get; init; }
+
+    public TaskItemStatus Status { get; init; } = TaskItemStatus.Backlog;
 }
 
 public sealed record CreateTaskResponse(Guid TaskId);

@@ -33,6 +33,15 @@ public sealed class TaskAggregate
     public TaskItemStatus Status { get; private set; }
 
     [JsonInclude]
+    public Guid? ProjectId { get; private set; }
+
+    [JsonInclude]
+    public bool Archived { get; private set; }
+
+    [JsonInclude]
+    public List<Guid> LinkedTaskIds { get; private set; } = [];
+
+    [JsonInclude]
     public DateTimeOffset CreatedAt { get; private set; }
 
     [JsonInclude]
@@ -45,7 +54,8 @@ public sealed class TaskAggregate
         EstimateHours = @event.EstimateHours,
         AllowanceHours = @event.AllowanceHours,
         Priority = @event.Priority,
-        Status = TaskItemStatus.Pending,
+        ProjectId = @event.ProjectId,
+        Status = @event.Status,
         CreatedAt = @event.CreatedAt,
     };
 
@@ -63,6 +73,29 @@ public sealed class TaskAggregate
         Priority = @event.Priority;
     }
 
+    public void Apply(TaskStatusChanged @event)
+    {
+        Status = @event.Status;
+    }
+
+    public void Apply(TaskArchived @event)
+    {
+        Archived = true;
+    }
+
+    public void Apply(TaskLinked @event)
+    {
+        if (!LinkedTaskIds.Contains(@event.LinkedTaskId))
+        {
+            LinkedTaskIds.Add(@event.LinkedTaskId);
+        }
+    }
+
+    public void Apply(TaskUnlinked @event)
+    {
+        LinkedTaskIds.Remove(@event.LinkedTaskId);
+    }
+
     public TaskCompletionResult Complete(DateTimeOffset completedAt)
     {
         if (Status == TaskItemStatus.Done)
@@ -75,4 +108,12 @@ public sealed class TaskAggregate
 
     public TaskUpdated Update(string name, double estimateHours, double allowanceHours, int priority)
         => new(Id, name, estimateHours, allowanceHours, priority);
+
+    public TaskStatusChanged ChangeStatus(TaskItemStatus status) => new(Id, status);
+
+    public TaskArchived Archive() => new(Id);
+
+    public TaskLinked LinkTo(Guid linkedTaskId) => new(Id, linkedTaskId);
+
+    public TaskUnlinked UnlinkFrom(Guid linkedTaskId) => new(Id, linkedTaskId);
 }

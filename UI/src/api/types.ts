@@ -52,3 +52,56 @@ export interface UpdateAllowanceSettingsRequest {
 export interface UpdateAllowanceSettingsResponse {
   dailyAllowanceLimitHours: number
 }
+
+export type TaskStatus = 'Backlog' | 'InProgress' | 'Done'
+
+export interface Project {
+  projectId: string
+  name: string
+  createdAt: string
+}
+
+export interface GetProjectsResult {
+  projects: Project[]
+}
+
+export interface CreateProjectRequest {
+  name: string
+}
+
+export interface CreateProjectResponse {
+  projectId: string
+  name: string
+  createdAt: string
+}
+
+export interface BoardTask {
+  taskId: string
+  name: string
+  projectId: string
+  status: TaskStatus
+  priority: number
+  linkedTaskIds: string[]
+}
+
+export interface GetBoardTasksResult {
+  tasks: BoardTask[]
+}
+
+export interface CreateBoardTaskRequest {
+  name: string
+  projectId: string
+  status: TaskStatus
+  estimateHours: number
+  allowanceHours: number
+  priority: number
+}
+
+export interface CreateBoardTaskResponse {
+  taskId: string
+}
+
+export interface UpdateTaskStatusResponse {
+  taskId: string
+  status: TaskStatus
+}

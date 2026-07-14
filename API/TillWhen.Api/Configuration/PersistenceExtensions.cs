@@ -1,5 +1,6 @@
 using JasperFx.Events.Daemon;
 using Marten;
+using TillWhen.Modules.Projects;
 using TillWhen.Modules.Tasks;
 
 namespace TillWhen.Api.Configuration;
@@ -17,7 +18,7 @@ public static class PersistenceExtensions
         builder.AddNpgsqlDataSource(DatabaseConnectionName);
 
         builder.Services
-            .AddMarten(opts => opts.ApplyTasksModule())
+            .AddMarten(opts => opts.ApplyTasksModule().ApplyProjectsModule())
             .UseLightweightSessions()
             .UseNpgsqlDataSource()
             .AddAsyncDaemon(DaemonMode.Solo);

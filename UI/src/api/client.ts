@@ -1,12 +1,20 @@
 import type {
   AllowanceSettingsResult,
+  CreateBoardTaskRequest,
+  CreateBoardTaskResponse,
+  CreateProjectRequest,
+  CreateProjectResponse,
   CreateTaskRequest,
   CreateTaskResponse,
+  GetBoardTasksResult,
+  GetProjectsResult,
   TaskAllowanceQueueResult,
+  TaskStatus,
   UpdateAllowanceSettingsRequest,
   UpdateAllowanceSettingsResponse,
   UpdateTaskRequest,
   UpdateTaskResponse,
+  UpdateTaskStatusResponse,
 } from './types'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? 'http://localhost:5000'
@@ -61,5 +69,54 @@ export function updateAllowanceSettings(request: UpdateAllowanceSettingsRequest)
   return apiFetch<UpdateAllowanceSettingsResponse>('/allowance-settings', {
     method: 'PUT',
     body: JSON.stringify(request),
+  })
+}
+
+export function getProjects(): Promise<GetProjectsResult> {
+  return apiFetch<GetProjectsResult>('/projects')
+}
+
+export function createProject(request: CreateProjectRequest): Promise<CreateProjectResponse> {
+  return apiFetch<CreateProjectResponse>('/projects', {
+    method: 'POST',
+    body: JSON.stringify(request),
+  })
+}
+
+export function getBoardTasks(): Promise<GetBoardTasksResult> {
+  return apiFetch<GetBoardTasksResult>('/tasks')
+}
+
+export function createBoardTask(request: CreateBoardTaskRequest): Promise<CreateBoardTaskResponse> {
+  return apiFetch<CreateBoardTaskResponse>('/tasks', {
+    method: 'POST',
+    body: JSON.stringify(request),
+  })
+}
+
+export function updateTaskStatus(taskId: string, status: TaskStatus): Promise<UpdateTaskStatusResponse> {
+  return apiFetch<UpdateTaskStatusResponse>(`/tasks/${taskId}/status`, {
+    method: 'PUT',
+    body: JSON.stringify({ id: taskId, status }),
+  })
+}
+
+export function archiveTask(taskId: string): Promise<void> {
+  return apiFetch<void>(`/tasks/${taskId}/archive`, {
+    method: 'POST',
+    body: '{}',
+  })
+}
+
+export function linkTasks(taskId: string, linkedTaskId: string): Promise<void> {
+  return apiFetch<void>(`/tasks/${taskId}/links`, {
+    method: 'POST',
+    body: JSON.stringify({ id: taskId, linkedTaskId }),
+  })
+}
+
+export function unlinkTasks(taskId: string, linkedTaskId: string): Promise<void> {
+  return apiFetch<void>(`/tasks/${taskId}/links/${linkedTaskId}`, {
+    method: 'DELETE',
   })
 }

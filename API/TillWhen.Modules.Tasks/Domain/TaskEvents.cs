@@ -6,6 +6,8 @@ public sealed record TaskCreated(
     double EstimateHours,
     double AllowanceHours,
     int Priority,
+    Guid? ProjectId,
+    TaskItemStatus Status,
     DateTimeOffset CreatedAt);
 
 public sealed record TaskCompleted(Guid TaskId, DateTimeOffset CompletedAt);
@@ -16,3 +18,11 @@ public sealed record TaskUpdated(
     double EstimateHours,
     double AllowanceHours,
     int Priority);
+
+public sealed record TaskStatusChanged(Guid TaskId, TaskItemStatus Status);
+
+public sealed record TaskArchived(Guid TaskId);
+
+public sealed record TaskLinked(Guid TaskId, Guid LinkedTaskId);
+
+public sealed record TaskUnlinked(Guid TaskId, Guid LinkedTaskId);
