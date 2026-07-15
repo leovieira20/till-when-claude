@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Project } from '../api/types'
 
 interface ProjectDrawerProps {
@@ -23,6 +23,15 @@ export function ProjectDrawer({
   creatingProject,
 }: ProjectDrawerProps) {
   const [newProjectName, setNewProjectName] = useState('')
+  const newProjectInputRef = useRef<HTMLInputElement>(null)
+  const wasCreatingProjectRef = useRef(false)
+
+  useEffect(() => {
+    if (wasCreatingProjectRef.current && !creatingProject) {
+      newProjectInputRef.current?.focus()
+    }
+    wasCreatingProjectRef.current = creatingProject
+  }, [creatingProject])
 
   if (!open) {
     return null
@@ -72,6 +81,7 @@ export function ProjectDrawer({
 
         <form className="drawer-create-form" onSubmit={handleCreateSubmit}>
           <input
+            ref={newProjectInputRef}
             type="text"
             placeholder="New project name"
             value={newProjectName}
