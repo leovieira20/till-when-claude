@@ -17,10 +17,14 @@
 }
 
 .app-header nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: var(--text);
   text-decoration: none;
-  padding: 6px 12px;
+  padding: 8px;
   border-radius: 6px;
+  line-height: 0;
 }
 
 .app-header nav a.active {
