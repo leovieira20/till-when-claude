@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { completeTask, getAllowanceSettings, getTaskAllowanceQueue, updateTask } from '../api/client'
 import { loadCachedQueue, reconcilePendingCreatedTasks, removeTaskFromQueue, replaceTaskInQueue, saveCachedAllowanceLimit, saveCachedQueue } from '../api/taskQueueCache'
 import type { TaskAllowanceQueueItem, TaskAllowanceQueueResult } from '../api/types'
@@ -28,6 +29,7 @@ function formatEstimateTotal(totalHours: number): string {
 }
 
 export function TaskQueuePage() {
+  const navigate = useNavigate()
   const [queue, setQueue] = useState<TaskAllowanceQueueResult | null>(() => loadCachedQueue())
   const [error, setError] = useState<string | null>(null)
   const [completingTaskId, setCompletingTaskId] = useState<string | null>(null)
@@ -114,7 +116,18 @@ export function TaskQueuePage() {
 
   return (
     <section>
-      <h1>Task Queue</h1>
+      <div className="page-header">
+        <h1>Task Queue</h1>
+        <button
+          type="button"
+          className="icon-button"
+          onClick={() => navigate('/create')}
+          aria-label="Create task"
+          title="Create task"
+        >
+          +
+        </button>
+      </div>
 
       {error && <p className="error">{error}</p>}
 

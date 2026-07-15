@@ -14,7 +14,6 @@ function App() {
           <NavLink to="/" end>
             Task Queue
           </NavLink>
-          <NavLink to="/create">Create Task</NavLink>
           <NavLink to="/board">Board</NavLink>
           <NavLink to="/settings">Settings</NavLink>
         </nav>
