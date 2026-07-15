@@ -1,28 +1,39 @@
-import type { BoardTask, Project, TaskStatus } from '../api/types'
+import type { BoardTask, Project, TaskLinkType, TaskStatus } from '../api/types'
 
 interface TaskCardProps {
   task: BoardTask
-  linkedTasks: Array<{ task: BoardTask; project: Project | undefined }>
+  linkedTasks: Array<{ task: BoardTask; project: Project | undefined; linkType: TaskLinkType }>
   busy: boolean
+  glowing: boolean
+  onHover: (taskId: string | null) => void
   onMove: (taskId: string, status: TaskStatus) => void
   onRemove: (taskId: string) => void
   onLink: (task: BoardTask) => void
   onUnlink: (taskId: string, linkedTaskId: string) => void
 }
 
-export function TaskCard({ task, linkedTasks, busy, onMove, onRemove, onLink, onUnlink }: TaskCardProps) {
+const LINK_TYPE_LABEL: Record<TaskLinkType, string> = {
+  Predecessor: '← Predecessor',
+  Successor: '→ Successor',
+}
+
+export function TaskCard({ task, linkedTasks, busy, glowing, onHover, onMove, onRemove, onLink, onUnlink }: TaskCardProps) {
   const otherStatus: TaskStatus = task.status === 'Backlog' ? 'InProgress' : 'Backlog'
   const moveLabel = task.status === 'Backlog' ? 'Start →' : '← Backlog'
 
   return (
-    <div className="board-card">
+    <div
+      className={glowing ? 'board-card board-card-glow' : 'board-card'}
+      onMouseEnter={() => onHover(task.taskId)}
+      onMouseLeave={() => onHover(null)}
+    >
       <div className="board-card-name">{task.name}</div>
 
       {linkedTasks.length > 0 && (
         <div className="board-card-links">
-          {linkedTasks.map(({ task: linked, project: linkedProject }) => (
+          {linkedTasks.map(({ task: linked, project: linkedProject, linkType }) => (
             <span key={linked.taskId} className="board-link-chip">
-              🔗 {linked.name}
+              {LINK_TYPE_LABEL[linkType]}: {linked.name}
               {linkedProject && <span className="board-link-project"> ({linkedProject.name})</span>}
               <button
                 type="button"

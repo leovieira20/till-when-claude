@@ -55,6 +55,28 @@ export interface UpdateAllowanceSettingsResponse {
 
 export type TaskStatus = 'Backlog' | 'InProgress' | 'Done'
 
+export type TaskLinkType = 'Predecessor' | 'Successor'
+
+export interface TaskLink {
+  taskId: string
+  linkType: TaskLinkType
+}
+
+export interface TaskLinkDetail {
+  taskId: string
+  name: string
+  linkType: TaskLinkType
+}
+
+export interface TaskDetailsResult {
+  taskId: string
+  name: string
+  estimateHours: number
+  allowanceHours: number
+  priority: number
+  links: TaskLinkDetail[]
+}
+
 export interface Project {
   projectId: string
   name: string
@@ -81,7 +103,7 @@ export interface BoardTask {
   projectId: string
   status: TaskStatus
   priority: number
-  linkedTaskIds: string[]
+  links: TaskLink[]
 }
 
 export interface GetBoardTasksResult {

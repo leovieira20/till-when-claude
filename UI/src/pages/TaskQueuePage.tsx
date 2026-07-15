@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { completeTask, getAllowanceSettings, getTaskAllowanceQueue, updateTask } from '../api/client'
+import { completeTask, getAllowanceSettings, getTaskAllowanceQueue, getTaskDetails, updateTask } from '../api/client'
 import { loadCachedQueue, reconcilePendingCreatedTasks, removeTaskFromQueue, replaceTaskInQueue, saveCachedAllowanceLimit, saveCachedQueue } from '../api/taskQueueCache'
 import type { TaskAllowanceQueueItem, TaskAllowanceQueueResult } from '../api/types'
 import { TaskEditDialog } from '../components/TaskEditDialog'
@@ -83,6 +83,21 @@ export function TaskQueuePage() {
       setError('Failed to complete the task.')
     } finally {
       setCompletingTaskId(null)
+    }
+  }
+
+  async function handleNavigateToTask(taskId: string) {
+    try {
+      const details = await getTaskDetails(taskId)
+      setEditingTask({
+        taskId: details.taskId,
+        name: details.name,
+        estimateHours: details.estimateHours,
+        allowanceHours: details.allowanceHours,
+        priority: details.priority,
+      })
+    } catch {
+      setError('Failed to load the related task.')
     }
   }
 
@@ -181,6 +196,7 @@ export function TaskQueuePage() {
           task={editingTask}
           onSave={handleSave}
           onCancel={() => setEditingTask(null)}
+          onNavigate={handleNavigateToTask}
           saving={saving}
         />
       )}

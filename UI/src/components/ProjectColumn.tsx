@@ -1,13 +1,15 @@
 import { useState } from 'react'
-import type { BoardTask, Project, TaskStatus } from '../api/types'
+import type { BoardTask, Project, TaskLinkType, TaskStatus } from '../api/types'
 import { TaskCard } from './TaskCard'
 
 interface ProjectColumnProps {
   project: Project
   backlogTasks: BoardTask[]
   inProgressTasks: BoardTask[]
-  resolveLinkedTasks: (task: BoardTask) => Array<{ task: BoardTask; project: Project | undefined }>
+  resolveLinkedTasks: (task: BoardTask) => Array<{ task: BoardTask; project: Project | undefined; linkType: TaskLinkType }>
   busyTaskIds: Set<string>
+  glowingTaskIds: Set<string>
+  onHoverTask: (taskId: string | null) => void
   onAddTask: (projectId: string, status: TaskStatus, name: string) => void
   onMove: (taskId: string, status: TaskStatus) => void
   onRemove: (taskId: string) => void
@@ -49,6 +51,8 @@ export function ProjectColumn({
   inProgressTasks,
   resolveLinkedTasks,
   busyTaskIds,
+  glowingTaskIds,
+  onHoverTask,
   onAddTask,
   onMove,
   onRemove,
@@ -67,6 +71,8 @@ export function ProjectColumn({
             task={task}
             linkedTasks={resolveLinkedTasks(task)}
             busy={busyTaskIds.has(task.taskId)}
+            glowing={glowingTaskIds.has(task.taskId)}
+            onHover={onHoverTask}
             onMove={onMove}
             onRemove={onRemove}
             onLink={onLink}
@@ -84,6 +90,8 @@ export function ProjectColumn({
             task={task}
             linkedTasks={resolveLinkedTasks(task)}
             busy={busyTaskIds.has(task.taskId)}
+            glowing={glowingTaskIds.has(task.taskId)}
+            onHover={onHoverTask}
             onMove={onMove}
             onRemove={onRemove}
             onLink={onLink}

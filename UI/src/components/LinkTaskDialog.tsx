@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import type { BoardTask, Project } from '../api/types'
+import type { BoardTask, Project, TaskLinkType } from '../api/types'
 
 interface LinkTaskDialogProps {
   task: BoardTask
   candidates: Array<{ task: BoardTask; project: Project | undefined }>
-  onLink: (linkedTaskId: string) => void
+  onLink: (linkedTaskId: string, linkType: TaskLinkType) => void
   onClose: () => void
   linking: boolean
 }
@@ -33,11 +33,31 @@ export function LinkTaskDialog({ task, candidates, onLink, onClose, linking }: L
         <ul className="link-candidate-list">
           {filtered.length === 0 && <p>No matching items.</p>}
           {filtered.map(({ task: candidate, project }) => (
-            <li key={candidate.taskId}>
-              <button type="button" disabled={linking} onClick={() => onLink(candidate.taskId)}>
+            <li key={candidate.taskId} className="link-candidate-row">
+              <span className="link-candidate-info">
                 <span className="task-name">{candidate.name}</span>
                 {project && <span className="task-hours">{project.name}</span>}
-              </button>
+              </span>
+              <span className="link-candidate-actions">
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={linking}
+                  title={`"${candidate.name}" is a predecessor of "${task.name}"`}
+                  onClick={() => onLink(candidate.taskId, 'Predecessor')}
+                >
+                  Predecessor
+                </button>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={linking}
+                  title={`"${candidate.name}" is a successor of "${task.name}"`}
+                  onClick={() => onLink(candidate.taskId, 'Successor')}
+                >
+                  Successor
+                </button>
+              </span>
             </li>
           ))}
         </ul>

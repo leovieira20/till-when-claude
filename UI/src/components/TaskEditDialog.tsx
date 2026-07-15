@@ -1,18 +1,48 @@
-import { useState } from 'react'
-import type { TaskAllowanceQueueItem } from '../api/types'
+import { useEffect, useState } from 'react'
+import { getTaskDetails } from '../api/client'
+import type { TaskAllowanceQueueItem, TaskLinkDetail } from '../api/types'
 
 interface TaskEditDialogProps {
   task: TaskAllowanceQueueItem
   onSave: (values: { name: string; estimateHours: number; allowanceHours: number; priority: number }) => void
   onCancel: () => void
+  onNavigate: (taskId: string) => void
   saving: boolean
 }
 
-export function TaskEditDialog({ task, onSave, onCancel, saving }: TaskEditDialogProps) {
+export function TaskEditDialog({ task, onSave, onCancel, onNavigate, saving }: TaskEditDialogProps) {
   const [name, setName] = useState(task.name)
   const [estimateHours, setEstimateHours] = useState(task.estimateHours)
   const [allowanceHours, setAllowanceHours] = useState(task.allowanceHours)
   const [priority, setPriority] = useState(task.priority)
+  const [links, setLinks] = useState<TaskLinkDetail[]>([])
+
+  useEffect(() => {
+    setName(task.name)
+    setEstimateHours(task.estimateHours)
+    setAllowanceHours(task.allowanceHours)
+    setPriority(task.priority)
+  }, [task])
+
+  useEffect(() => {
+    let cancelled = false
+
+    getTaskDetails(task.taskId)
+      .then((details) => {
+        if (!cancelled) {
+          setLinks(details.links)
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLinks([])
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [task.taskId])
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -73,6 +103,24 @@ export function TaskEditDialog({ task, onSave, onCancel, saving }: TaskEditDialo
               required
             />
           </div>
+
+          {links.length > 0 && (
+            <div className="field">
+              <label>Relationships</label>
+              <div className="board-card-links">
+                {links.map((link) => (
+                  <button
+                    key={link.taskId}
+                    type="button"
+                    className="board-link-chip relationship-badge"
+                    onClick={() => onNavigate(link.taskId)}
+                  >
+                    {link.linkType}: {link.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="dialog-actions">
             <button type="button" className="secondary" onClick={onCancel} disabled={saving}>

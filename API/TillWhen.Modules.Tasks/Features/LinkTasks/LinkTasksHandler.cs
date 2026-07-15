@@ -33,15 +33,15 @@ public sealed class LinkTasksHandler(IDocumentSession session)
             return new LinkTasksError.TaskNotFound();
         }
 
-        if (task.LinkedTaskIds.Contains(command.LinkedTaskId))
+        if (task.Links.Any(l => l.TaskId == command.LinkedTaskId))
         {
             return new LinkTasksResult();
         }
 
         try
         {
-            session.Events.Append(command.TaskId, task.LinkTo(command.LinkedTaskId));
-            session.Events.Append(command.LinkedTaskId, linkedTask.LinkTo(command.TaskId));
+            session.Events.Append(command.TaskId, task.LinkTo(command.LinkedTaskId, command.LinkType));
+            session.Events.Append(command.LinkedTaskId, linkedTask.LinkTo(command.TaskId, command.LinkType.Invert()));
             await session.SaveChangesAsync(ct);
         }
         catch (Exception ex)

@@ -39,7 +39,7 @@ public sealed class TaskAggregate
     public bool Archived { get; private set; }
 
     [JsonInclude]
-    public List<Guid> LinkedTaskIds { get; private set; } = [];
+    public List<TaskLink> Links { get; private set; } = [];
 
     [JsonInclude]
     public DateTimeOffset CreatedAt { get; private set; }
@@ -85,15 +85,13 @@ public sealed class TaskAggregate
 
     public void Apply(TaskLinked @event)
     {
-        if (!LinkedTaskIds.Contains(@event.LinkedTaskId))
-        {
-            LinkedTaskIds.Add(@event.LinkedTaskId);
-        }
+        Links.RemoveAll(l => l.TaskId == @event.LinkedTaskId);
+        Links.Add(new TaskLink(@event.LinkedTaskId, @event.LinkType));
     }
 
     public void Apply(TaskUnlinked @event)
     {
-        LinkedTaskIds.Remove(@event.LinkedTaskId);
+        Links.RemoveAll(l => l.TaskId == @event.LinkedTaskId);
     }
 
     public TaskCompletionResult Complete(DateTimeOffset completedAt)
@@ -113,7 +111,7 @@ public sealed class TaskAggregate
 
     public TaskArchived Archive() => new(Id);
 
-    public TaskLinked LinkTo(Guid linkedTaskId) => new(Id, linkedTaskId);
+    public TaskLinked LinkTo(Guid linkedTaskId, TaskLinkType linkType) => new(Id, linkedTaskId, linkType);
 
     public TaskUnlinked UnlinkFrom(Guid linkedTaskId) => new(Id, linkedTaskId);
 }

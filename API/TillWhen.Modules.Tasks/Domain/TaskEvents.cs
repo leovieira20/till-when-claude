@@ -1,4 +1,13 @@
+using System.Text.Json.Serialization;
+
 namespace TillWhen.Modules.Tasks.Domain;
+
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum TaskLinkType
+{
+    Predecessor,
+    Successor,
+}
 
 public sealed record TaskCreated(
     Guid TaskId,
@@ -23,6 +32,6 @@ public sealed record TaskStatusChanged(Guid TaskId, TaskItemStatus Status);
 
 public sealed record TaskArchived(Guid TaskId);
 
-public sealed record TaskLinked(Guid TaskId, Guid LinkedTaskId);
+public sealed record TaskLinked(Guid TaskId, Guid LinkedTaskId, TaskLinkType LinkType);
 
 public sealed record TaskUnlinked(Guid TaskId, Guid LinkedTaskId);

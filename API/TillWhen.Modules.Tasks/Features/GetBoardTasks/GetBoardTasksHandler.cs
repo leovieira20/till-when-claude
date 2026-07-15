@@ -26,7 +26,7 @@ public sealed class GetBoardTasksHandler(IQuerySession session)
             .Where(t => t.ProjectId is not null && !t.Archived && t.Status != TaskItemStatus.Done)
             .OrderByDescending(t => t.Priority)
             .ThenBy(t => t.CreatedAt)
-            .Select(t => new BoardTaskSummary(t.Id, t.Name, t.ProjectId!.Value, t.Status, t.Priority, t.LinkedTaskIds))
+            .Select(t => new BoardTaskSummary(t.Id, t.Name, t.ProjectId!.Value, t.Status, t.Priority, t.Links))
             .ToList();
 
         return new GetBoardTasksResult(boardTasks);

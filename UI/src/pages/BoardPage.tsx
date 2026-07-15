@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import { archiveTask, createBoardTask, createProject, getBoardTasks, getProjects, linkTasks, unlinkTasks, updateTaskStatus } from '../api/client'
 import { loadVisibleProjectIds, saveVisibleProjectIds } from '../api/boardCache'
-import type { BoardTask, Project, TaskStatus } from '../api/types'
+import type { BoardTask, Project, TaskLinkType, TaskStatus } from '../api/types'
 import { LinkTaskDialog } from '../components/LinkTaskDialog'
 import { ProjectColumn } from '../components/ProjectColumn'
 import { ProjectDrawer } from '../components/ProjectDrawer'
 
 const DEFAULT_ESTIMATE_HOURS = 1
 const DEFAULT_ALLOWANCE_HOURS = 1
+
+function invertLinkType(linkType: TaskLinkType): TaskLinkType {
+  return linkType === 'Predecessor' ? 'Successor' : 'Predecessor'
+}
 
 export function BoardPage() {
   const [projects, setProjects] = useState<Project[]>([])
@@ -20,6 +24,7 @@ export function BoardPage() {
   const [busyTaskIds, setBusyTaskIds] = useState<Set<string>>(new Set())
   const [linkingTask, setLinkingTask] = useState<BoardTask | null>(null)
   const [linking, setLinking] = useState(false)
+  const [hoveredTaskId, setHoveredTaskId] = useState<string | null>(null)
 
   async function loadAll() {
     try {
@@ -63,11 +68,24 @@ export function BoardPage() {
   }
 
   function resolveLinkedTasks(task: BoardTask) {
-    return task.linkedTaskIds
-      .map((id) => tasksById.get(id))
-      .filter((t): t is BoardTask => t !== undefined)
-      .map((t) => ({ task: t, project: projectsById.get(t.projectId) }))
+    return task.links
+      .map((link) => {
+        const linked = tasksById.get(link.taskId)
+        return linked ? { task: linked, project: projectsById.get(linked.projectId), linkType: link.linkType } : undefined
+      })
+      .filter((entry): entry is { task: BoardTask; project: Project | undefined; linkType: TaskLinkType } => entry !== undefined)
   }
+
+  const glowingTaskIds = useMemo(() => {
+    if (!hoveredTaskId) {
+      return new Set<string>()
+    }
+    const hovered = tasksById.get(hoveredTaskId)
+    if (!hovered || hovered.links.length === 0) {
+      return new Set<string>()
+    }
+    return new Set([hovered.taskId, ...hovered.links.map((l) => l.taskId)])
+  }, [hoveredTaskId, tasksById])
 
   function withBusy<T>(taskId: string, action: () => Promise<T>): Promise<T> {
     setBusyTaskIds((current) => new Set(current).add(taskId))
@@ -122,7 +140,7 @@ export function BoardPage() {
       })
       setTasks((current) => [
         ...current,
-        { taskId: created.taskId, name, projectId, status, priority: 0, linkedTaskIds: [] },
+        { taskId: created.taskId, name, projectId, status, priority: 0, links: [] },
       ])
     } catch {
       setError('Failed to add item.')
@@ -146,7 +164,7 @@ export function BoardPage() {
         await archiveTask(taskId)
         setTasks((current) => current.filter((t) => t.taskId !== taskId).map((t) => ({
           ...t,
-          linkedTaskIds: t.linkedTaskIds.filter((id) => id !== taskId),
+          links: t.links.filter((l) => l.taskId !== taskId),
         })))
       } catch {
         setError('Failed to remove item.')
@@ -158,20 +176,20 @@ export function BoardPage() {
     setLinkingTask(task)
   }
 
-  async function handleConfirmLink(linkedTaskId: string) {
+  async function handleConfirmLink(linkedTaskId: string, linkType: TaskLinkType) {
     if (!linkingTask) {
       return
     }
     setLinking(true)
     try {
-      await linkTasks(linkingTask.taskId, linkedTaskId)
+      await linkTasks(linkingTask.taskId, linkedTaskId, linkType)
       setTasks((current) =>
         current.map((t) => {
           if (t.taskId === linkingTask.taskId) {
-            return { ...t, linkedTaskIds: [...t.linkedTaskIds, linkedTaskId] }
+            return { ...t, links: [...t.links, { taskId: linkedTaskId, linkType }] }
           }
           if (t.taskId === linkedTaskId) {
-            return { ...t, linkedTaskIds: [...t.linkedTaskIds, linkingTask.taskId] }
+            return { ...t, links: [...t.links, { taskId: linkingTask.taskId, linkType: invertLinkType(linkType) }] }
           }
           return t
         }),
@@ -191,10 +209,10 @@ export function BoardPage() {
         setTasks((current) =>
           current.map((t) => {
             if (t.taskId === taskId) {
-              return { ...t, linkedTaskIds: t.linkedTaskIds.filter((id) => id !== linkedTaskId) }
+              return { ...t, links: t.links.filter((l) => l.taskId !== linkedTaskId) }
             }
             if (t.taskId === linkedTaskId) {
-              return { ...t, linkedTaskIds: t.linkedTaskIds.filter((id) => id !== taskId) }
+              return { ...t, links: t.links.filter((l) => l.taskId !== taskId) }
             }
             return t
           }),
@@ -207,7 +225,7 @@ export function BoardPage() {
 
   const linkCandidates = linkingTask
     ? tasks
-        .filter((t) => t.taskId !== linkingTask.taskId && !linkingTask.linkedTaskIds.includes(t.taskId))
+        .filter((t) => t.taskId !== linkingTask.taskId && !linkingTask.links.some((l) => l.taskId === t.taskId))
         .map((t) => ({ task: t, project: projectsById.get(t.projectId) }))
     : []
 
@@ -235,6 +253,8 @@ export function BoardPage() {
             inProgressTasks={tasksForProject(project.projectId, 'InProgress')}
             resolveLinkedTasks={resolveLinkedTasks}
             busyTaskIds={busyTaskIds}
+            glowingTaskIds={glowingTaskIds}
+            onHoverTask={setHoveredTaskId}
             onAddTask={handleAddTask}
             onMove={handleMove}
             onRemove={handleRemove}

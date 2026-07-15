@@ -11,7 +11,7 @@ public sealed class LinkTasksEndpoint : Endpoint<LinkTasksRequest, Results<NoCon
 {
     public override async Task<Results<NoContent, NotFound, BadRequest, ProblemHttpResult>> ExecuteAsync(LinkTasksRequest req, CancellationToken ct)
     {
-        var command = new LinkTasksCommand(req.Id, req.LinkedTaskId);
+        var command = new LinkTasksCommand(req.Id, req.LinkedTaskId, req.LinkType);
         var result = await command.ExecuteAsync(ct);
 
         return result.Match<Results<NoContent, NotFound, BadRequest, ProblemHttpResult>>(

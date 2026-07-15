@@ -254,6 +254,12 @@ button.secondary {
   padding: 10px;
   margin-bottom: 8px;
   background: var(--bg);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.board-card-glow {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), 0 0 20px 4px var(--accent-bg);
 }
 
 .board-card-name {
@@ -283,6 +289,13 @@ button.secondary {
 
 .board-link-project {
   color: var(--text);
+}
+
+.relationship-badge {
+  border: none;
+  font: inherit;
+  font-weight: inherit;
+  cursor: pointer;
 }
 
 .board-link-remove {
@@ -414,12 +427,30 @@ button.secondary {
   gap: 6px;
 }
 
-.link-candidate-list button {
-  width: 100%;
+.link-candidate-row {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  text-align: left;
+  padding: 6px 0;
+}
+
+.link-candidate-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.link-candidate-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.link-candidate-actions button {
+  padding: 4px 8px;
+  font-size: 12px;
 }
 
 .dialog input[type='text'] {

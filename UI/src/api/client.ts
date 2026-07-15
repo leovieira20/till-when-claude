@@ -9,6 +9,8 @@ import type {
   GetBoardTasksResult,
   GetProjectsResult,
   TaskAllowanceQueueResult,
+  TaskDetailsResult,
+  TaskLinkType,
   TaskStatus,
   UpdateAllowanceSettingsRequest,
   UpdateAllowanceSettingsResponse,
@@ -108,10 +110,10 @@ export function archiveTask(taskId: string): Promise<void> {
   })
 }
 
-export function linkTasks(taskId: string, linkedTaskId: string): Promise<void> {
+export function linkTasks(taskId: string, linkedTaskId: string, linkType: TaskLinkType): Promise<void> {
   return apiFetch<void>(`/tasks/${taskId}/links`, {
     method: 'POST',
-    body: JSON.stringify({ id: taskId, linkedTaskId }),
+    body: JSON.stringify({ id: taskId, linkedTaskId, linkType }),
   })
 }
 
@@ -119,4 +121,8 @@ export function unlinkTasks(taskId: string, linkedTaskId: string): Promise<void>
   return apiFetch<void>(`/tasks/${taskId}/links/${linkedTaskId}`, {
     method: 'DELETE',
   })
+}
+
+export function getTaskDetails(taskId: string): Promise<TaskDetailsResult> {
+  return apiFetch<TaskDetailsResult>(`/tasks/${taskId}`)
 }

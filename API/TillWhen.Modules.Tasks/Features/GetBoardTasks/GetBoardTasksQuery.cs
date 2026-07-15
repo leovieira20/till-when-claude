@@ -12,6 +12,6 @@ public sealed record BoardTaskSummary(
     Guid ProjectId,
     TaskItemStatus Status,
     int Priority,
-    IReadOnlyList<Guid> LinkedTaskIds);
+    IReadOnlyList<TaskLink> Links);
 
 public sealed record GetBoardTasksResult(IReadOnlyList<BoardTaskSummary> Tasks);
