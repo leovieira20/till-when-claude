@@ -14,7 +14,7 @@ public sealed class GetProjectsHandler(IQuerySession session)
 
         try
         {
-            projects = await session.Query<ProjectAggregate>().ToListAsync(token: ct);
+            projects = await session.Query<ProjectAggregate>().Where(p => !p.Deleted).ToListAsync(token: ct);
         }
         catch (Exception ex)
         {

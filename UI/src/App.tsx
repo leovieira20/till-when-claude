@@ -2,7 +2,10 @@ import { NavLink, Route, Routes } from 'react-router-dom'
 import './App.css'
 import { BoardPage } from './pages/BoardPage'
 import { CreateTaskPage } from './pages/CreateTaskPage'
+import { ProjectDetailsPage } from './pages/ProjectDetailsPage'
+import { ProjectsPage } from './pages/ProjectsPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { TaskDetailsPage } from './pages/TaskDetailsPage'
 import { TaskQueuePage } from './pages/TaskQueuePage'
 
 function App() {
@@ -28,6 +31,11 @@ function App() {
               <line x1="15" y1="4" x2="15" y2="20" />
             </svg>
           </NavLink>
+          <NavLink to="/projects" aria-label="Projects" title="Projects">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+            </svg>
+          </NavLink>
           <NavLink to="/settings" aria-label="Settings" title="Settings">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="3" />
@@ -42,6 +50,9 @@ function App() {
           <Route path="/" element={<TaskQueuePage />} />
           <Route path="/create" element={<CreateTaskPage />} />
           <Route path="/board" element={<BoardPage />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:projectId" element={<ProjectDetailsPage />} />
+          <Route path="/projects/:projectId/tasks/:taskId" element={<TaskDetailsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Routes>
       </main>

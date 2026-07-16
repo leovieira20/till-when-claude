@@ -23,10 +23,20 @@ public sealed class ProjectAggregate
     [JsonInclude]
     public DateTimeOffset CreatedAt { get; private set; }
 
+    [JsonInclude]
+    public bool Deleted { get; private set; }
+
     public static ProjectAggregate Create(ProjectCreated @event) => new()
     {
         Id = @event.ProjectId,
         Name = @event.Name,
         CreatedAt = @event.CreatedAt,
     };
+
+    public void Apply(ProjectDeleted @event)
+    {
+        Deleted = true;
+    }
+
+    public ProjectDeleted Delete() => new(Id);
 }

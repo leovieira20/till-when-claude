@@ -85,6 +85,12 @@ export function createProject(request: CreateProjectRequest): Promise<CreateProj
   })
 }
 
+export function deleteProject(projectId: string): Promise<void> {
+  return apiFetch<void>(`/projects/${projectId}`, {
+    method: 'DELETE',
+  })
+}
+
 export function getBoardTasks(): Promise<GetBoardTasksResult> {
   return apiFetch<GetBoardTasksResult>('/tasks')
 }
