@@ -13,13 +13,19 @@ public sealed record GetTaskDetailsResponse(
     int Priority,
     IReadOnlyList<TaskLinkDetail> Links);
 
-[HttpGet("/tasks/{id}")]
-[AllowAnonymous]
-public sealed class GetTaskDetailsEndpoint : Endpoint<GetTaskDetailsRequest, Results<Ok<GetTaskDetailsResponse>, NotFound, ProblemHttpResult>>
+public sealed class GetTaskDetailsEndpoint : EndpointWithoutRequest<Results<Ok<GetTaskDetailsResponse>, NotFound, ProblemHttpResult>>
 {
-    public override async Task<Results<Ok<GetTaskDetailsResponse>, NotFound, ProblemHttpResult>> ExecuteAsync(GetTaskDetailsRequest req, CancellationToken ct)
+    public override void Configure()
     {
-        var command = new GetTaskDetailsCommand(req.Id);
+        Get("/tasks/{id}");
+        AllowAnonymous();
+    }
+
+    public override async Task<Results<Ok<GetTaskDetailsResponse>, NotFound, ProblemHttpResult>> ExecuteAsync(CancellationToken ct)
+    {
+        var id = Route<Guid>("id");
+
+        var command = new GetTaskDetailsCommand(id);
         var result = await command.ExecuteAsync(ct);
 
         return result.Match<Results<Ok<GetTaskDetailsResponse>, NotFound, ProblemHttpResult>>(
