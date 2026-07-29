@@ -19,17 +19,17 @@ var alloy = builder.AddContainer("alloy", "grafana/alloy")
         "--server.http.listen-addr=0.0.0.0:12345",
         "--storage.path=/var/lib/alloy/data",
         "/etc/alloy/config.alloy")
-    .WithEndpoint(port: 4317, targetPort: 4317, scheme: "http", name: "otlp-grpc")
-    .WithHttpEndpoint(port: 4318, targetPort: 4318, name: "otlp-http")
-    .WithHttpEndpoint(port: 12345, targetPort: 12345, name: "ui");
+    .WithEndpoint(targetPort: 4317, scheme: "http", name: "otlp-grpc")
+    .WithHttpEndpoint(targetPort: 4318, name: "otlp-http")
+    .WithHttpEndpoint(targetPort: 12345, name: "ui");
 
 // ---------------------------------------------------------------------
 // Grafana otel-lgtm (Grafana + Loki + Tempo + Mimir/Prometheus, all-in-one)
 // ---------------------------------------------------------------------
 var grafanaLgtm = builder.AddContainer("grafana-lgtm", "grafana/otel-lgtm")
-    .WithHttpEndpoint(port: 3000, targetPort: 3000, name: "http")
-    .WithEndpoint(port: 4319, targetPort: 4317, scheme: "http", name: "otlp-grpc")
-    .WithHttpEndpoint(port: 4320, targetPort: 4318, name: "otlp-http");
+    .WithHttpEndpoint(targetPort: 3000, name: "http")
+    .WithEndpoint(targetPort: 4317, scheme: "http", name: "otlp-grpc")
+    .WithHttpEndpoint(targetPort: 4318, name: "otlp-http");
 
 // ---------------------------------------------------------------------
 // SigNoz stack (zookeeper, clickhouse, schema migrators, query-service,
@@ -40,7 +40,7 @@ var zookeeper = builder.AddContainer("zookeeper-1", "bitnamilegacy/zookeeper", "
     .WithEnvironment("ZOO_SERVER_ID", "1")
     .WithEnvironment("ZOO_AUTOPURGE_INTERVAL", "1")
     .WithVolume("tillwhen-zookeeper-data", "/bitnami/zookeeper")
-    .WithEndpoint(port: 2181, targetPort: 2181)
+    .WithEndpoint(targetPort: 2181)
     .WithLifetime(ContainerLifetime.Persistent);
 
 var clickhouse = builder.AddContainer("clickhouse", "clickhouse/clickhouse-server", "24.1.2-alpine")
@@ -49,8 +49,8 @@ var clickhouse = builder.AddContainer("clickhouse", "clickhouse/clickhouse-serve
     .WithBindMount("../../observability/signoz/custom-function.xml", "/etc/clickhouse-server/custom-function.xml", isReadOnly: true)
     .WithBindMount("../../observability/signoz/clickhouse-cluster.xml", "/etc/clickhouse-server/config.d/cluster.xml", isReadOnly: true)
     .WithVolume("tillwhen-clickhouse-data", "/var/lib/clickhouse")
-    .WithEndpoint(port: 9000, targetPort: 9000, name: "tcp")
-    .WithHttpEndpoint(port: 8123, targetPort: 8123, name: "http")
+    .WithEndpoint(targetPort: 9000, name: "tcp")
+    .WithHttpEndpoint(targetPort: 8123, name: "http")
     .WithLifetime(ContainerLifetime.Persistent)
     .WaitFor(zookeeper);
 
@@ -74,20 +74,20 @@ var querySvc = builder.AddContainer("query-service", "signoz/query-service", "0.
     .WithEnvironment("GODEBUG", "netdns=go")
     .WithEnvironment("TELEMETRY_ENABLED", "false")
     .WithEnvironment("DEPLOYMENT_TYPE", "docker-standalone-amd")
-    .WithHttpEndpoint(port: 8080, targetPort: 8080, name: "http")
+    .WithHttpEndpoint(targetPort: 8080, name: "http")
     .WithLifetime(ContainerLifetime.Persistent)
     .WaitForCompletion(schemaMigratorSync);
 
 var alertmanager = builder.AddContainer("alertmanager", "signoz/alertmanager", "0.23.7")
     .WithArgs("--queryService.url=http://query-service:8085", "--storage.path=/data")
     .WithVolume("tillwhen-alertmanager-data", "/data")
-    .WithEndpoint(port: 9093, targetPort: 9093)
+    .WithEndpoint(targetPort: 9093)
     .WithLifetime(ContainerLifetime.Persistent)
     .WaitFor(querySvc);
 
 var signozFrontend = builder.AddContainer("frontend", "signoz/frontend", "0.64.0")
     .WithBindMount("../../observability/signoz/nginx-config.conf", "/etc/nginx/conf.d/default.conf", isReadOnly: true)
-    .WithHttpEndpoint(port: 3301, targetPort: 3301, name: "http")
+    .WithHttpEndpoint(targetPort: 3301, name: "http")
     .WithLifetime(ContainerLifetime.Persistent)
     .WaitFor(querySvc)
     .WaitFor(alertmanager);
@@ -96,8 +96,8 @@ var signozOtelCollector = builder.AddContainer("signoz-otel-collector", "signoz/
     .WithArgs("--config=/etc/otel-collector-config.yaml")
     .WithBindMount("../../observability/signoz/otel-collector-config.yaml", "/etc/otel-collector-config.yaml", isReadOnly: true)
     .WithEnvironment("LOW_CARDINAL_EXCEPTION_GROUPING", "false")
-    .WithEndpoint(port: 4417, targetPort: 4317, scheme: "http", name: "otlp-grpc")
-    .WithHttpEndpoint(port: 4418, targetPort: 4318, name: "otlp-http")
+    .WithEndpoint(targetPort: 4317, scheme: "http", name: "otlp-grpc")
+    .WithHttpEndpoint(targetPort: 4318, name: "otlp-http")
     .WithLifetime(ContainerLifetime.Persistent)
     .WaitForCompletion(schemaMigratorSync)
     .WaitFor(querySvc);
@@ -109,7 +109,7 @@ var allure = builder.AddContainer("allure", "frankescobar/allure-docker-service"
     .WithBindMount("../../Tests/TillWhen.Tasks.BddTests/allure-results", "/app/allure-results")
     .WithEnvironment("CHECK_RESULTS_EVERY_SECONDS", "1")
     .WithEnvironment("KEEP_HISTORY", "1")
-    .WithHttpEndpoint(port: 5050, targetPort: 5050, name: "http")
+    .WithHttpEndpoint(targetPort: 5050, name: "http")
     .WithLifetime(ContainerLifetime.Persistent);
 
 // ---------------------------------------------------------------------
@@ -120,6 +120,10 @@ var api = builder.AddProject<Projects.TillWhen_Api>("api")
     .WaitFor(tillwhendb)
     .WithEnvironment("OTEL_EXPORTER_OTLP_ENDPOINT", alloy.GetEndpoint("otlp-grpc"))
     .WithEnvironment("OTEL_EXPORTER_OTLP_PROTOCOL", "grpc")
+    // launchSettings.json pins these ports for standalone `dotnet run`; clear them here so
+    // DCP assigns and proxies a free host port instead of reusing the fixed dev-profile ports.
+    .WithEndpoint("http", e => e.Port = null, createIfNotExists: true)
+    .WithEndpoint("https", e => e.Port = null, createIfNotExists: true)
     .WithExternalHttpEndpoints()
     .WaitFor(alloy);
 
@@ -127,7 +131,7 @@ var api = builder.AddProject<Projects.TillWhen_Api>("api")
 // UI - React + TypeScript + Vite
 // ---------------------------------------------------------------------
 var ui = builder.AddExecutable("ui", "npm", "../../UI", ["run", "dev"])
-    .WithHttpEndpoint(port: 5173, targetPort: 5174, env: "PORT")
+    .WithHttpEndpoint(targetPort: 5174, env: "PORT")
     .WithEnvironment("VITE_API_BASE_URL", api.GetEndpoint("http"))
     .WithEnvironment("VITE_OTEL_EXPORTER_OTLP_ENDPOINT", alloy.GetEndpoint("otlp-http"))
     .WithExternalHttpEndpoints()

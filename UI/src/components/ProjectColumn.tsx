@@ -12,6 +12,7 @@ interface ProjectColumnProps {
   onHoverTask: (taskId: string | null) => void
   onAddTask: (projectId: string, status: TaskStatus, name: string) => void
   onMove: (taskId: string, status: TaskStatus) => void
+  onComplete: (taskId: string) => void
   onRemove: (taskId: string) => void
   onLink: (task: BoardTask) => void
   onUnlink: (taskId: string, linkedTaskId: string) => void
@@ -55,6 +56,7 @@ export function ProjectColumn({
   onHoverTask,
   onAddTask,
   onMove,
+  onComplete,
   onRemove,
   onLink,
   onUnlink,
@@ -74,6 +76,7 @@ export function ProjectColumn({
             glowing={glowingTaskIds.has(task.taskId)}
             onHover={onHoverTask}
             onMove={onMove}
+            onComplete={onComplete}
             onRemove={onRemove}
             onLink={onLink}
             onUnlink={onUnlink}
@@ -93,6 +96,7 @@ export function ProjectColumn({
             glowing={glowingTaskIds.has(task.taskId)}
             onHover={onHoverTask}
             onMove={onMove}
+            onComplete={onComplete}
             onRemove={onRemove}
             onLink={onLink}
             onUnlink={onUnlink}

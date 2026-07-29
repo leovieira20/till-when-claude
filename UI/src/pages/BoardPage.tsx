@@ -158,6 +158,20 @@ export function BoardPage() {
     })
   }
 
+  async function handleComplete(taskId: string) {
+    await withBusy(taskId, async () => {
+      try {
+        await updateTaskStatus(taskId, 'Done')
+        setTasks((current) => current.filter((t) => t.taskId !== taskId).map((t) => ({
+          ...t,
+          links: t.links.filter((l) => l.taskId !== taskId),
+        })))
+      } catch {
+        setError('Failed to complete item.')
+      }
+    })
+  }
+
   async function handleRemove(taskId: string) {
     await withBusy(taskId, async () => {
       try {
@@ -257,6 +271,7 @@ export function BoardPage() {
             onHoverTask={setHoveredTaskId}
             onAddTask={handleAddTask}
             onMove={handleMove}
+            onComplete={handleComplete}
             onRemove={handleRemove}
             onLink={handleOpenLink}
             onUnlink={handleUnlink}

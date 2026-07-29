@@ -328,6 +328,14 @@ button.secondary {
   font-size: 12px;
 }
 
+.icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  line-height: 0;
+}
+
 .board-card-remove {
   color: var(--error);
   border-color: var(--error);
