@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { archiveTask, createBoardTask, createProject, getBoardTasks, getProjects, linkTasks, unlinkTasks, updateTaskStatus } from '../api/client'
+import { archiveTask, completeTask, createBoardTask, createProject, getBoardTasks, getProjects, linkTasks, unlinkTasks, updateTaskStatus } from '../api/client'
 import { loadVisibleProjectIds, saveVisibleProjectIds } from '../api/boardCache'
 import type { BoardTask, Project, TaskLinkType, TaskStatus } from '../api/types'
 import { BlockTaskDialog } from '../components/BlockTaskDialog'
@@ -164,7 +164,7 @@ export function BoardPage() {
   async function handleComplete(taskId: string) {
     await withBusy(taskId, async () => {
       try {
-        await updateTaskStatus(taskId, 'Done')
+        await completeTask(taskId)
         setTasks((current) => current.filter((t) => t.taskId !== taskId).map((t) => ({
           ...t,
           links: t.links.filter((l) => l.taskId !== taskId),
