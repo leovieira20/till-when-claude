@@ -16,6 +16,9 @@ interface ProjectColumnProps {
   onRemove: (taskId: string) => void
   onLink: (task: BoardTask) => void
   onUnlink: (taskId: string, linkedTaskId: string) => void
+  onBlock: (task: BoardTask) => void
+  onCancelTask: (taskId: string) => void
+  onStart: (taskId: string) => void
 }
 
 function AddItemForm({ onAdd }: { onAdd: (name: string) => void }) {
@@ -60,6 +63,9 @@ export function ProjectColumn({
   onRemove,
   onLink,
   onUnlink,
+  onBlock,
+  onCancelTask,
+  onStart,
 }: ProjectColumnProps) {
   return (
     <div className="board-column">
@@ -80,6 +86,9 @@ export function ProjectColumn({
             onRemove={onRemove}
             onLink={onLink}
             onUnlink={onUnlink}
+            onBlock={onBlock}
+            onCancelTask={onCancelTask}
+            onStart={onStart}
           />
         ))}
         <AddItemForm onAdd={(name) => onAddTask(project.projectId, 'InProgress', name)} />
@@ -100,6 +109,9 @@ export function ProjectColumn({
             onRemove={onRemove}
             onLink={onLink}
             onUnlink={onUnlink}
+            onBlock={onBlock}
+            onCancelTask={onCancelTask}
+            onStart={onStart}
           />
         ))}
         <AddItemForm onAdd={(name) => onAddTask(project.projectId, 'Backlog', name)} />

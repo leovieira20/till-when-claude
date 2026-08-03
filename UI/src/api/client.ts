@@ -102,10 +102,10 @@ export function createBoardTask(request: CreateBoardTaskRequest): Promise<Create
   })
 }
 
-export function updateTaskStatus(taskId: string, status: TaskStatus): Promise<UpdateTaskStatusResponse> {
+export function updateTaskStatus(taskId: string, status: TaskStatus, blockedReason?: string): Promise<UpdateTaskStatusResponse> {
   return apiFetch<UpdateTaskStatusResponse>(`/tasks/${taskId}/status`, {
     method: 'PUT',
-    body: JSON.stringify({ id: taskId, status }),
+    body: JSON.stringify({ id: taskId, status, blockedReason }),
   })
 }
 

@@ -8,4 +8,6 @@ public enum TaskItemStatus
     Backlog,
     InProgress,
     Done,
+    Blocked,
+    Cancelled,
 }

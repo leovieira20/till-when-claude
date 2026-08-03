@@ -10,6 +10,11 @@ public sealed class UpdateTaskStatusValidator : Validator<UpdateTaskStatusReques
     {
         RuleFor(x => x.Status)
             .NotEqual(TaskItemStatus.Done)
-            .WithMessage("Status must be Backlog or InProgress; use the complete endpoint to mark a task Done.");
+            .WithMessage("Status must be Backlog, InProgress, Blocked, or Cancelled; use the complete endpoint to mark a task Done.");
+
+        RuleFor(x => x.BlockedReason)
+            .NotEmpty()
+            .WithMessage("A reason is required to mark a task Blocked.")
+            .When(x => x.Status == TaskItemStatus.Blocked);
     }
 }

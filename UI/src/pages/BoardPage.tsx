@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { archiveTask, createBoardTask, createProject, getBoardTasks, getProjects, linkTasks, unlinkTasks, updateTaskStatus } from '../api/client'
 import { loadVisibleProjectIds, saveVisibleProjectIds } from '../api/boardCache'
 import type { BoardTask, Project, TaskLinkType, TaskStatus } from '../api/types'
+import { BlockTaskDialog } from '../components/BlockTaskDialog'
 import { LinkTaskDialog } from '../components/LinkTaskDialog'
 import { ProjectColumn } from '../components/ProjectColumn'
 import { ProjectDrawer } from '../components/ProjectDrawer'
@@ -24,6 +25,8 @@ export function BoardPage() {
   const [busyTaskIds, setBusyTaskIds] = useState<Set<string>>(new Set())
   const [linkingTask, setLinkingTask] = useState<BoardTask | null>(null)
   const [linking, setLinking] = useState(false)
+  const [blockingTask, setBlockingTask] = useState<BoardTask | null>(null)
+  const [blocking, setBlocking] = useState(false)
   const [hoveredTaskId, setHoveredTaskId] = useState<string | null>(null)
 
   async function loadAll() {
@@ -63,7 +66,7 @@ export function BoardPage() {
 
   function tasksForProject(projectId: string, status: TaskStatus) {
     return tasks
-      .filter((t) => t.projectId === projectId && t.status === status)
+      .filter((t) => t.projectId === projectId && (status === 'InProgress' ? (t.status === 'InProgress' || t.status === 'Blocked') : t.status === status))
       .sort((a, b) => b.priority - a.priority)
   }
 
@@ -172,6 +175,52 @@ export function BoardPage() {
     })
   }
 
+  function handleOpenBlock(task: BoardTask) {
+    setBlockingTask(task)
+  }
+
+  async function handleConfirmBlock(reason: string) {
+    if (!blockingTask) {
+      return
+    }
+    const taskId = blockingTask.taskId
+    setBlocking(true)
+    try {
+      await updateTaskStatus(taskId, 'Blocked', reason)
+      setTasks((current) => current.map((t) => (t.taskId === taskId ? { ...t, status: 'Blocked', blockedReason: reason } : t)))
+      setBlockingTask(null)
+    } catch {
+      setError('Failed to block item.')
+    } finally {
+      setBlocking(false)
+    }
+  }
+
+  async function handleStart(taskId: string) {
+    await withBusy(taskId, async () => {
+      try {
+        await updateTaskStatus(taskId, 'InProgress')
+        setTasks((current) => current.map((t) => (t.taskId === taskId ? { ...t, status: 'InProgress', blockedReason: null } : t)))
+      } catch {
+        setError('Failed to start item.')
+      }
+    })
+  }
+
+  async function handleCancelTask(taskId: string) {
+    await withBusy(taskId, async () => {
+      try {
+        await updateTaskStatus(taskId, 'Cancelled')
+        setTasks((current) => current.filter((t) => t.taskId !== taskId).map((t) => ({
+          ...t,
+          links: t.links.filter((l) => l.taskId !== taskId),
+        })))
+      } catch {
+        setError('Failed to cancel item.')
+      }
+    })
+  }
+
   async function handleRemove(taskId: string) {
     await withBusy(taskId, async () => {
       try {
@@ -275,6 +324,9 @@ export function BoardPage() {
             onRemove={handleRemove}
             onLink={handleOpenLink}
             onUnlink={handleUnlink}
+            onBlock={handleOpenBlock}
+            onCancelTask={handleCancelTask}
+            onStart={handleStart}
           />
         ))}
       </div>
@@ -297,6 +349,15 @@ export function BoardPage() {
           onLink={handleConfirmLink}
           onClose={() => setLinkingTask(null)}
           linking={linking}
+        />
+      )}
+
+      {blockingTask && (
+        <BlockTaskDialog
+          task={blockingTask}
+          onConfirm={handleConfirmBlock}
+          onCancel={() => setBlockingTask(null)}
+          blocking={blocking}
         />
       )}
     </section>

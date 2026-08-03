@@ -11,6 +11,9 @@ interface TaskCardProps {
   onRemove: (taskId: string) => void
   onLink: (task: BoardTask) => void
   onUnlink: (taskId: string, linkedTaskId: string) => void
+  onBlock: (task: BoardTask) => void
+  onCancelTask: (taskId: string) => void
+  onStart: (taskId: string) => void
 }
 
 const LINK_TYPE_LABEL: Record<TaskLinkType, string> = {
@@ -64,17 +67,48 @@ function RemoveIcon() {
   )
 }
 
-export function TaskCard({ task, linkedTasks, busy, glowing, onHover, onMove, onComplete, onRemove, onLink, onUnlink }: TaskCardProps) {
+function BlockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+    </svg>
+  )
+}
+
+function CancelIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+  )
+}
+
+export function TaskCard({ task, linkedTasks, busy, glowing, onHover, onMove, onComplete, onRemove, onLink, onUnlink, onBlock, onCancelTask, onStart }: TaskCardProps) {
+  const isBlocked = task.status === 'Blocked'
   const otherStatus: TaskStatus = task.status === 'Backlog' ? 'InProgress' : 'Backlog'
   const moveLabel = task.status === 'Backlog' ? 'Start' : 'Back to Backlog'
 
+  const cardClassName = [
+    'board-card',
+    glowing ? 'board-card-glow' : '',
+    isBlocked ? 'board-card-blocked' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
     <div
-      className={glowing ? 'board-card board-card-glow' : 'board-card'}
+      className={cardClassName}
       onMouseEnter={() => onHover(task.taskId)}
       onMouseLeave={() => onHover(null)}
     >
       <div className="board-card-name">{task.name}</div>
+
+      {isBlocked && task.blockedReason && (
+        <div className="board-card-blocked-reason">{task.blockedReason}</div>
+      )}
 
       {linkedTasks.length > 0 && (
         <div className="board-card-links">
@@ -97,27 +131,66 @@ export function TaskCard({ task, linkedTasks, busy, glowing, onHover, onMove, on
       )}
 
       <div className="board-card-actions">
-        <button
-          type="button"
-          className="secondary icon-button"
-          aria-label={moveLabel}
-          title={moveLabel}
-          disabled={busy}
-          onClick={() => onMove(task.taskId, otherStatus)}
-        >
-          {task.status === 'Backlog' ? <MoveForwardIcon /> : <MoveBackIcon />}
-        </button>
-        {task.status === 'InProgress' && (
-          <button
-            type="button"
-            className="secondary icon-button"
-            aria-label="Complete"
-            title="Complete"
-            disabled={busy}
-            onClick={() => onComplete(task.taskId)}
-          >
-            <CompleteIcon />
-          </button>
+        {isBlocked ? (
+          <>
+            <button
+              type="button"
+              className="secondary icon-button"
+              aria-label="Start"
+              title="Start"
+              disabled={busy}
+              onClick={() => onStart(task.taskId)}
+            >
+              <MoveForwardIcon />
+            </button>
+            <button
+              type="button"
+              className="secondary icon-button"
+              aria-label="Cancel"
+              title="Cancel"
+              disabled={busy}
+              onClick={() => onCancelTask(task.taskId)}
+            >
+              <CancelIcon />
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="secondary icon-button"
+              aria-label={moveLabel}
+              title={moveLabel}
+              disabled={busy}
+              onClick={() => onMove(task.taskId, otherStatus)}
+            >
+              {task.status === 'Backlog' ? <MoveForwardIcon /> : <MoveBackIcon />}
+            </button>
+            {task.status === 'InProgress' && (
+              <button
+                type="button"
+                className="secondary icon-button"
+                aria-label="Complete"
+                title="Complete"
+                disabled={busy}
+                onClick={() => onComplete(task.taskId)}
+              >
+                <CompleteIcon />
+              </button>
+            )}
+            {task.status === 'InProgress' && (
+              <button
+                type="button"
+                className="secondary icon-button"
+                aria-label="Block"
+                title="Block"
+                disabled={busy}
+                onClick={() => onBlock(task)}
+              >
+                <BlockIcon />
+              </button>
+            )}
+          </>
         )}
         <button
           type="button"

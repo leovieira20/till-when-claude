@@ -33,6 +33,9 @@ public sealed class TaskAggregate
     public TaskItemStatus Status { get; private set; }
 
     [JsonInclude]
+    public string? BlockedReason { get; private set; }
+
+    [JsonInclude]
     public Guid? ProjectId { get; private set; }
 
     [JsonInclude]
@@ -76,6 +79,7 @@ public sealed class TaskAggregate
     public void Apply(TaskStatusChanged @event)
     {
         Status = @event.Status;
+        BlockedReason = @event.Status == TaskItemStatus.Blocked ? @event.BlockedReason : null;
     }
 
     public void Apply(TaskArchived @event)
@@ -107,7 +111,7 @@ public sealed class TaskAggregate
     public TaskUpdated Update(string name, double estimateHours, double allowanceHours, int priority)
         => new(Id, name, estimateHours, allowanceHours, priority);
 
-    public TaskStatusChanged ChangeStatus(TaskItemStatus status) => new(Id, status);
+    public TaskStatusChanged ChangeStatus(TaskItemStatus status, string? blockedReason = null) => new(Id, status, blockedReason);
 
     public TaskArchived Archive() => new(Id);
 

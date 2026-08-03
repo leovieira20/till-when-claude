@@ -12,6 +12,7 @@ public sealed record BoardTaskSummary(
     Guid ProjectId,
     TaskItemStatus Status,
     int Priority,
-    IReadOnlyList<TaskLink> Links);
+    IReadOnlyList<TaskLink> Links,
+    string? BlockedReason);
 
 public sealed record GetBoardTasksResult(IReadOnlyList<BoardTaskSummary> Tasks);

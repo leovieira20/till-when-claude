@@ -28,7 +28,7 @@ public sealed record TaskUpdated(
     double AllowanceHours,
     int Priority);
 
-public sealed record TaskStatusChanged(Guid TaskId, TaskItemStatus Status);
+public sealed record TaskStatusChanged(Guid TaskId, TaskItemStatus Status, string? BlockedReason = null);
 
 public sealed record TaskArchived(Guid TaskId);
 

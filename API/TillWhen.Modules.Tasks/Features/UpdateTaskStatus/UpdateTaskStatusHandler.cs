@@ -31,7 +31,7 @@ public sealed class UpdateTaskStatusHandler(IDocumentSession session)
             return new UpdateTaskStatusError.TaskAlreadyDone();
         }
 
-        var changed = task.ChangeStatus(command.Status);
+        var changed = task.ChangeStatus(command.Status, command.BlockedReason);
 
         try
         {
@@ -43,6 +43,6 @@ public sealed class UpdateTaskStatusHandler(IDocumentSession session)
             return new UpdateTaskStatusError.Infrastructure(new InfrastructureError(ex.Message));
         }
 
-        return new UpdateTaskStatusResult(command.TaskId, changed.Status);
+        return new UpdateTaskStatusResult(command.TaskId, changed.Status, changed.BlockedReason);
     }
 }

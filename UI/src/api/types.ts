@@ -53,7 +53,7 @@ export interface UpdateAllowanceSettingsResponse {
   dailyAllowanceLimitHours: number
 }
 
-export type TaskStatus = 'Backlog' | 'InProgress' | 'Done'
+export type TaskStatus = 'Backlog' | 'InProgress' | 'Done' | 'Blocked' | 'Cancelled'
 
 export type TaskLinkType = 'Predecessor' | 'Successor'
 
@@ -104,6 +104,7 @@ export interface BoardTask {
   status: TaskStatus
   priority: number
   links: TaskLink[]
+  blockedReason?: string | null
 }
 
 export interface GetBoardTasksResult {
@@ -126,4 +127,5 @@ export interface CreateBoardTaskResponse {
 export interface UpdateTaskStatusResponse {
   taskId: string
   status: TaskStatus
+  blockedReason?: string | null
 }
